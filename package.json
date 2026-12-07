@@ -1,0 +1,13 @@
+{
+  "name": "xpasses",
+  "private": true,
+  "version": "0.1.0",
+  "description": "xPasses — Football tactical pass-network explorer (Phase 1)",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test:backend": "backend\\.venv\\Scripts\\python.exe -m pytest backend\\tests"
+  }
+}

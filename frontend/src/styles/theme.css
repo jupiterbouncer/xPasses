@@ -1,0 +1,363 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   xPasses Minimalist "Neo-Tactile" Design System
+   One cohesive pitch-emerald & pine-ink palette. No hard-coded colours in TSX.
+   ========================================================================== */
+
+:root {
+  --bg-cream: #F6F8F6;
+  --bg-card: #FFFFFF;
+  --bg-neutral: #EDF2EE;
+  --border-ink: #10241B;
+  --text-dark: #10241B;
+  --text-muted: #56685F;
+
+  --accent-primary: #1B7A4B;
+  --accent-primary-hover: #145D39;
+  --accent-secondary: #3D5A50;
+  --accent-highlight: #1B7A4B;
+
+  --shadow-neo: 3px 3px 0 #10241B;
+  --shadow-neo-sm: 2px 2px 0 #10241B;
+
+  /* Status tints (restrained tonal variations) */
+  --status-success-bg: #E1F2E7;
+  --status-success-text: #145D39;
+  --status-warning-bg: #EEF2ED;
+  --status-warning-text: #10241B;
+  --status-info-bg: #EDF2EE;
+  --status-info-text: #10241B;
+  --status-danger-bg: #F6EAEB;
+  --status-danger-text: #7F1D1D;
+
+  /* Pitch & Team tokens (high luminance contrast for colour-blind safety) */
+  --pitch-turf-light: #D4E8DA;
+  --pitch-turf-stripe: #C6DFCE;
+  --pitch-line: #10241B;
+  --team-home: #1B7A4B;
+  --team-home-text: #FFFFFF;
+  --team-away: #DDE7E0;
+  --team-away-text: #10241B;
+  --backdrop-dim: rgba(16, 36, 27, 0.35);
+
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
+}
+
+/* Dark theme overrides */
+[data-theme="dark"] {
+  --bg-cream: #0D1712;
+  --bg-card: #13211A;
+  --bg-neutral: #1A2C23;
+  --border-ink: #B7D4C3;
+  --text-dark: #ECF5EF;
+  --text-muted: #93ADA0;
+
+  --accent-primary: #2B935E;
+  --accent-primary-hover: #1F7A4B;
+  --accent-secondary: #5C7B6E;
+  --accent-highlight: #4ADE80;
+
+  --shadow-neo: 3px 3px 0 #060B08;
+  --shadow-neo-sm: 2px 2px 0 #060B08;
+
+  --status-success-bg: #173626;
+  --status-success-text: #B7E4C7;
+  --status-warning-bg: #1A2C23;
+  --status-warning-text: #ECF5EF;
+  --status-info-bg: #1A2C23;
+  --status-info-text: #ECF5EF;
+  --status-danger-bg: #3B1A1E;
+  --status-danger-text: #FECACA;
+
+  --pitch-turf-light: #204231;
+  --pitch-turf-stripe: #1B3829;
+  --pitch-line: #CBE4D5;
+  --team-home: #2B935E;
+  --team-home-text: #FFFFFF;
+  --team-away: #D4E4DA;
+  --team-away-text: #0D1712;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Slim custom scrollbars (6px) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-neutral);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 9999px;
+}
+
+/* Layout */
+.neo-header {
+  background-color: var(--bg-card);
+  border-bottom: 2px solid var(--border-ink);
+}
+
+.neo-container {
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* Cards & Boxes */
+.neo-card {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-ink);
+  border-radius: 10px;
+  box-shadow: var(--shadow-neo);
+  padding: 1rem 1.15rem;
+}
+
+.neo-box-sm {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-ink);
+  border-radius: 8px;
+  box-shadow: var(--shadow-neo-sm);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 2px solid var(--border-ink);
+  border-radius: 8px;
+  box-shadow: var(--shadow-neo-sm);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  padding: 0.5rem 0.85rem;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+  user-select: none;
+  min-height: 36px;
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--border-ink);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-neutral);
+  color: var(--text-dark);
+}
+
+.btn-outline {
+  background-color: var(--bg-card);
+  color: var(--text-dark);
+}
+
+.btn-outline:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-neutral);
+}
+
+.btn-danger-outline {
+  background-color: var(--bg-card);
+  color: var(--status-danger-text);
+}
+
+.btn-home {
+  background-color: var(--team-home);
+  color: var(--team-home-text);
+}
+
+.btn-away {
+  background-color: var(--team-away);
+  color: var(--team-away-text);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.78rem;
+  min-height: 32px;
+}
+
+.btn-xs {
+  padding: 0.22rem 0.5rem;
+  font-size: 0.72rem;
+  min-height: 26px;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-ink);
+  padding: 0.12rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.badge-success {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+
+.badge-info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+
+.badge-neutral {
+  background-color: var(--bg-neutral);
+  color: var(--text-dark);
+}
+
+.badge-danger {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+
+/* Stat cards */
+.stat-card {
+  background-color: var(--bg-neutral);
+  border: 1.5px solid var(--border-ink);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+}
+
+.stat-card-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.stat-card-value {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.2;
+  margin-top: 0.12rem;
+}
+
+.stat-card-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+/* Inputs */
+.neo-input {
+  width: 100%;
+  background-color: var(--bg-card);
+  color: var(--text-dark);
+  border: 2px solid var(--border-ink);
+  border-radius: 8px;
+  padding: 0.42rem 0.65rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-height: 36px;
+}
+
+.neo-range {
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+}
+
+/* Animations */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.edge-animated {
+  stroke-dasharray: 8 4;
+  animation: dash-flow 1.5s linear infinite;
+}
+
+@keyframes halo-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.2;
+  }
+}
+
+.node-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes toast-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-fade-up {
+  animation: toast-fade-up 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
