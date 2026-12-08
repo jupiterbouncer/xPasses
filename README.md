@@ -44,7 +44,7 @@ xPasses/
 │   │   └── api/
 │   │       ├── schemas.py        # Typed API response models
 │   │       ├── routes_matches.py # Competitions, matches, teams, network, summary
-│   │       └── routes_models.py  # 501 placeholder routes for Phase 2+ models
+│   │       └── routes_models.py  # Threat map, build-up styles, and simulation roadmap
 │   └── tests/
 │       ├── test_coordinates_and_zones.py
 │       ├── test_progressive.py
@@ -118,12 +118,15 @@ cd backend
 - `GET /api/matches/{match_id}/teams` — Home/away teams & max minute (supports extra time)
 - `GET /api/matches/{match_id}/network?team=&start_min=&end_min=&pass_type=&min_edge=` — Player nodes & directed edges
 - `GET /api/matches/{match_id}/summary?team=&start_min=&end_min=` — Plain-English summary stats & tactical narrative
-- `GET|POST /api/models/{sequence_clustering|possession_value|simulation}` — Returns HTTP `501` with roadmap details
+- `GET /api/models/possession_value?match_id=3857286&team=Qatar` returns the 8-row by 12-column threat map, team total, player contributions and ten highest-valued passes.
+- `GET /api/models/sequence_clustering?match_id=3857286&team=Qatar` groups passing chains. Optional parameters include `k` (default 4) and `min_passes` (default 3).
+- Both models accept inclusive `start_min` and `end_min` filters, defaulting to 0 and 130.
+- `GET|POST /api/models/simulation` returns HTTP 501 with Phase 3 roadmap details.
 
 ---
 
-## Roadmap (Future Modelling Modules)
+## Tactical models
 
-1. **Phase 2 — Sequence Clustering (`app/models/sequence_clustering`):** Embed possession chains over the configurable `12x8` `PitchZoneGrid` and cluster recurring build-up patterns using `scikit-learn`.
-2. **Phase 2 — Possession Value / Expected Threat (`app/models/possession_value`):** Markov xT and VAEP-style action valuation rendered as an overlay layer on the reusable `<Pitch />` component.
+1. **Build-up Styles** groups possessions by their movement, length, tempo and progression using standardized features and K-means. The pitch shows the observed chain closest to each group’s center. Compare mode fits each window independently.
+2. **Threat Map** uses a common StatsBomb reference surface fitted on 30 matches from the 2022 FIFA World Cup, ordered by match date and ID. The model counts goals, shots, completed passes and carries. Zones without shots contribute zero immediate goal probability. Completed passes earn the difference between destination and starting values, and incomplete passes score zero. The bundled weights and match IDs are in `backend/app/models/possession_value/xt_reference.json`.
 3. **Phase 3 — Match & Possession Simulator (`app/models/simulation`):** Monte Carlo possession-flow rollouts and counterfactual player-positioning simulations.

@@ -17,6 +17,7 @@ interface FilterBarProps {
   minEdge: number;
   onChangeMinEdge: (v: number) => void;
   compareMode: boolean;
+  showNetworkFilters: boolean;
 }
 
 const PASS_TYPE_OPTIONS: { value: PassFilterType; label: string; term?: string }[] = [
@@ -37,6 +38,7 @@ export function FilterBar({
   minEdge,
   onChangeMinEdge,
   compareMode,
+  showNetworkFilters,
 }: FilterBarProps) {
   const safeMax = Math.max(90, maxMinute);
 
@@ -111,13 +113,13 @@ export function FilterBar({
   }
 
   return (
-    <section className="neo-card space-y-3" aria-label="Network filters">
+    <section className="neo-card space-y-3" aria-label="Analysis filters">
       <div className={`grid grid-cols-1 gap-3 ${compareMode ? "lg:grid-cols-2" : ""}`}>
         {renderWindowControls(compareMode ? "Window A" : "Minutes", windowA, onChangeWindowA)}
         {compareMode && renderWindowControls("Window B", windowB, onChangeWindowB)}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      {showNetworkFilters && <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
             Pass type
@@ -154,7 +156,7 @@ export function FilterBar({
             className="neo-range w-28"
           />
         </label>
-      </div>
+      </div>}
     </section>
   );
 }

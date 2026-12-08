@@ -59,12 +59,11 @@ def test_future_model_routes_return_501() -> None:
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
 
-    for name in ("sequence_clustering", "possession_value", "simulation"):
-        res = client.get(f"/api/models/{name}")
-        assert res.status_code == 501
-        body = res.json()
-        assert body["model"] == name
-        assert body["status"] == "not_implemented"
+    res = client.get("/api/models/simulation")
+    assert res.status_code == 501
+    body = res.json()
+    assert body["model"] == "simulation"
+    assert body["status"] == "not_implemented"
 
     unknown = client.get("/api/models/nonexistent")
     assert unknown.status_code == 404

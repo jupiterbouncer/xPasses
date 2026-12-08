@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
 
@@ -15,6 +16,7 @@ from app.data.schemas import (
     CompetitionSeason,
     MatchSummaryInfo,
     Pass,
+    PossessionAction,
     TeamRosterSummary,
 )
 
@@ -252,6 +254,44 @@ def normalize_events_to_passes(
     return passes, meta
 
 
+def get_match_actions(match_id: int, cache_dir: Path = CACHE_DIR) -> list[PossessionAction]:
+    path = cache_dir / "processed" / f"{match_id}_actions.parquet"
+    cached = read_parquet(path)
+    if cached is not None:
+        return [PossessionAction(**row) for row in cached.astype(object).where(cached.notna(), None).to_dict("records")]
+
+    actions = []
+    counters: dict[int, int] = defaultdict(int)
+    for event in _fetch_json(f"events/{match_id}.json", cache_dir):
+        kind = event["type"]["name"]
+        if kind not in ("Pass", "Carry", "Shot"):
+            continue
+        detail = event.get(kind.lower(), {})
+        start, end = event.get("location"), detail.get("end_location")
+        if not start or not end or not event.get("player") or not event.get("team"):
+            continue
+        possession = event["possession"]
+        outcome = detail.get("outcome", {}).get("name", "Complete")
+        actions.append(PossessionAction(
+            match_id=match_id, team=event["team"]["name"], player=event["player"]["name"],
+            player_id=event["player"].get("id"), minute=event["minute"], second=event["second"],
+            period=event["period"], possession_id=possession, sequence_index=counters[possession],
+            action_type=kind, x=_clamp(start[0], 0, PITCH_LENGTH), y=_clamp(start[1], 0, PITCH_WIDTH),
+            end_x=_clamp(end[0], 0, PITCH_LENGTH), end_y=_clamp(end[1], 0, PITCH_WIDTH),
+            outcome=outcome, is_goal=kind == "Shot" and outcome == "Goal",
+            statsbomb_xg=detail.get("statsbomb_xg"),
+        ))
+        counters[possession] += 1
+    write_parquet(path, pd.DataFrame([action.model_dump() for action in actions]))
+    return actions
+
+
+def get_competition_actions(competition_id: int, season_id: int, max_matches: int = 30,
+                            cache_dir: Path = CACHE_DIR) -> list[PossessionAction]:
+    matches = get_matches(competition_id, season_id, cache_dir)
+    return [action for match in matches[:max_matches] for action in get_match_actions(match.match_id, cache_dir)]
+
+
 def _passes_to_dataframe(passes: list[Pass]) -> pd.DataFrame:
     records = [p.model_dump() for p in passes]
     df = pd.DataFrame(records)
@@ -281,6 +321,11 @@ def get_match_passes_and_meta(
     cache_dir: Path = CACHE_DIR,
 ) -> tuple[list[Pass], dict[str, Any]]:
     """Load normalized passes and metadata for a match, using Parquet cache when available."""
+    return _load_match_passes(match_id, cache_dir)
+
+
+@lru_cache(maxsize=12)
+def _load_match_passes(match_id: int, cache_dir: Path) -> tuple[list[Pass], dict[str, Any]]:
     parquet_path = cache_dir / "processed" / f"{match_id}_passes.parquet"
     meta_path = cache_dir / "processed" / f"{match_id}_meta.json"
 
@@ -318,7 +363,7 @@ def get_match_teams(
     cache_dir: Path = CACHE_DIR,
 ) -> tuple[list[TeamRosterSummary], dict[str, Any]]:
     """Return home and away team summaries plus match context for a match ID."""
-    passes, meta = get_match_passes_and_meta(match_id, cache_dir=cache_dir)
+    passes, meta = get_match_passes_and_meta(match_id, cache_dir)
     pass_counts: dict[str, int] = defaultdict(int)
     for p in passes:
         pass_counts[p.team] += 1

@@ -1,4 +1,7 @@
 import { Columns2, HelpCircle, Map, Moon, Sun } from "lucide-react";
+import xPassesIcon from "../assets/xpasses-icon.svg";
+import xPassesLogoLight from "../assets/xpasses-logo.svg";
+import xPassesLogoDark from "../assets/xpasses-logo-light-text.svg";
 
 interface HeaderProps {
   compareMode: boolean;
@@ -19,14 +22,23 @@ export function Header({
   theme,
   onToggleTheme,
 }: HeaderProps) {
+  const logoSrc = theme === "dark" ? xPassesLogoDark : xPassesLogoLight;
+
   return (
     <header className="neo-header sticky top-0 z-30">
       <div className="neo-container flex flex-wrap items-center justify-between gap-3 py-2.5">
-        <div className="flex items-baseline gap-2.5">
-          <span className="font-heading text-xl font-bold" style={{ color: "var(--text-dark)" }}>
-            xPasses
-          </span>
-          <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
+        <div className="flex items-center gap-3">
+          <img
+            src={xPassesIcon}
+            alt="xPasses"
+            className="h-8 w-8 sm:hidden"
+          />
+          <img
+            src={logoSrc}
+            alt="xPasses"
+            className="hidden h-8 w-auto sm:block"
+          />
+          <span className="hidden text-xs font-semibold md:inline" style={{ color: "var(--text-muted)" }}>
             Pass Network Explorer
           </span>
         </div>

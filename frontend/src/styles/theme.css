@@ -32,6 +32,8 @@
   --status-danger-text: #7F1D1D;
 
   /* Pitch & Team tokens (high luminance contrast for colour-blind safety) */
+  --xt-high: #17653F;
+  --cluster-stroke: #154D32;
   --pitch-turf-light: #D4E8DA;
   --pitch-turf-stripe: #C6DFCE;
   --pitch-line: #10241B;
@@ -71,6 +73,8 @@
   --status-danger-bg: #3B1A1E;
   --status-danger-text: #FECACA;
 
+  --xt-high: #65D99B;
+  --cluster-stroke: #B4FFD6;
   --pitch-turf-light: #204231;
   --pitch-turf-stripe: #1B3829;
   --pitch-line: #CBE4D5;

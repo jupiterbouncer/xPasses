@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -33,6 +33,26 @@ class Pass(BaseModel):
     period: int = 1
     is_key_pass: bool = False
     is_assist: bool = False
+
+
+class PossessionAction(BaseModel):
+    match_id: int
+    team: str
+    player: str
+    player_id: Optional[int] = None
+    minute: int
+    second: int
+    period: int
+    possession_id: int
+    sequence_index: int
+    action_type: Literal["Pass", "Carry", "Shot"]
+    x: float
+    y: float
+    end_x: float
+    end_y: float
+    outcome: str
+    is_goal: bool = False
+    statsbomb_xg: Optional[float] = None
 
 
 class CompetitionSeason(BaseModel):

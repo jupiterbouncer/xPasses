@@ -153,6 +153,61 @@ class TeamSummaryResponse(BaseModel):
     tactical_summary: str
 
 
+class ModelWindow(BaseModel):
+    match_id: int
+    team: str
+    start_min: int
+    end_min: int
+
+
+class PassSegment(BaseModel):
+    player: str
+    recipient: Optional[str]
+    x: float
+    y: float
+    end_x: float
+    end_y: float
+
+
+class ValuedPass(PassSegment):
+    minute: int
+    xt_added: float
+
+
+class PlayerThreat(BaseModel):
+    player: str
+    jersey_number: Optional[int]
+    passes: int
+    total_xt: float
+    avg_xt_per_pass: float
+
+
+class PossessionValueResponse(ModelWindow):
+    training_sample: str
+    team_total_xt: float
+    xt_surface: list[list[float]]
+    player_xt: list[PlayerThreat]
+    top_passes: list[ValuedPass]
+
+
+class SequenceCluster(BaseModel):
+    cluster_id: int
+    label: str
+    summary: str
+    count: int
+    share_pct: float
+    avg_passes: float
+    avg_net_gain: float
+    final_third_pct: float
+    prototype_passes: list[PassSegment]
+
+
+class SequenceClusteringResponse(ModelWindow):
+    total_sequences: int
+    k: int
+    clusters: list[SequenceCluster]
+
+
 class ModelNotImplementedResponse(BaseModel):
     """Structured 501 response for Phase 2+ model endpoints."""
 

@@ -1,6 +1,9 @@
 import type {
   Competition,
+  BuildUpStyles,
   MatchItem,
+  ModelLayer,
+  ThreatMap,
   MatchTeams,
   ModelStatusResponse,
   PassFilterType,
@@ -87,6 +90,13 @@ export const apiClient = {
       end_min: String(args.endMin),
     });
     return requestJson<TeamSummary>(`/api/matches/${args.matchId}/summary?${params.toString()}`);
+  },
+
+  getAnalysis: (layer: ModelLayer, matchId: number, team: string, start: number, end: number) => {
+    const params = new URLSearchParams({
+      match_id: String(matchId), team, start_min: String(start), end_min: String(end),
+    });
+    return requestJson<ThreatMap | BuildUpStyles>(`/api/models/${layer}?${params}`);
   },
 
   getFutureModelInfo: (modelName: string): Promise<ModelStatusResponse> =>

@@ -116,6 +116,48 @@ export interface TeamSummary {
   tactical_summary: string;
 }
 
+export type ModelLayer = "possession_value" | "sequence_clustering";
+
+export interface PassSegment {
+  player: string;
+  recipient: string | null;
+  x: number;
+  y: number;
+  end_x: number;
+  end_y: number;
+}
+
+interface ModelWindow {
+  match_id: number;
+  team: string;
+  start_min: number;
+  end_min: number;
+}
+
+export interface ThreatMap extends ModelWindow {
+  training_sample: string;
+  team_total_xt: number;
+  xt_surface: number[][];
+  player_xt: { player: string; jersey_number: number | null; passes: number; total_xt: number; avg_xt_per_pass: number }[];
+  top_passes: (PassSegment & { minute: number; xt_added: number })[];
+}
+
+export interface BuildUpStyles extends ModelWindow {
+  total_sequences: number;
+  k: number;
+  clusters: {
+    cluster_id: number;
+    label: string;
+    summary: string;
+    count: number;
+    share_pct: number;
+    avg_passes: number;
+    avg_net_gain: number;
+    final_third_pct: number;
+    prototype_passes: PassSegment[];
+  }[];
+}
+
 export interface ModelStatusResponse {
   model: string;
   status: string;

@@ -15,7 +15,7 @@ const pythonBin = fs.existsSync(venvPython) ? venvPython : isWin ? "python" : "p
 console.log("[xPasses] Starting FastAPI backend on http://127.0.0.1:8000 ...");
 const backend = spawn(
   pythonBin,
-  ["-m", "uvicorn", "app.main:app", "--reload", "--host", "127.0.0.1", "--port", "8000"],
+  ["-m", "uvicorn", "app.main:app", "--reload", "--reload-dir", "app", "--host", "127.0.0.1", "--port", "8000"],
   {
     cwd: path.join(rootDir, "backend"),
     stdio: "inherit",

@@ -1,0 +1,17 @@
+{
+  "name": "xPasses",
+  "short_name": "xPasses",
+  "description": "Interactive football pass-network explorer powered by StatsBomb Open Data",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#16A34A",
+  "background_color": "#F6F8F6",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

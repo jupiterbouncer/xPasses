@@ -19,6 +19,7 @@ interface PitchProps {
   /** Future Phase 2+ overlay hook (heatmaps, xT 12x8 surface, simulated trajectories). */
   renderOverlay?: (helpers: PitchGeometryHelpers) => ReactNode;
   compact?: boolean;
+  pitchLabel?: string;
 }
 
 const SVG_WIDTH = 760;
@@ -63,6 +64,7 @@ export function Pitch({
   onSelectEdge,
   renderOverlay,
   compact = false,
+  pitchLabel,
 }: PitchProps) {
   const [tooltip, setTooltip] = useState<HoverTooltip | null>(null);
 
@@ -123,7 +125,7 @@ export function Pitch({
       <svg
         viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
         role="img"
-        aria-label={`Pass network pitch for ${teamName}`}
+        aria-label={pitchLabel ?? `Pass network pitch for ${teamName}`}
         className="h-auto w-full block rounded-lg"
         onClick={() => {
           onSelectPlayer?.(null);

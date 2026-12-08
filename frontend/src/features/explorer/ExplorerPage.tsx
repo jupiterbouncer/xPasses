@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../api/client";
-import type { NetworkEdge, NetworkNode, PassFilterType } from "../../api/types";
+import type { ModelLayer, NetworkEdge, NetworkNode, PassFilterType } from "../../api/types";
 import { StatusCard } from "../../components/StatusCard";
 import { Pitch, edgeKey } from "../pitch/Pitch";
+import { AnalysisPanel } from "./AnalysisPanel";
 import { ExplainerPanel } from "./ExplainerPanel";
 import { FilterBar, type TimeWindow } from "./FilterBar";
 import { MatchSelector } from "./MatchSelector";
@@ -20,6 +21,7 @@ export function ExplorerPage({
   showExplainer,
   onCloseExplainer,
 }: ExplorerPageProps) {
+  const [layer, setLayer] = useState<"network" | ModelLayer>("network");
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
   const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
@@ -98,6 +100,7 @@ export function ExplorerPage({
   const activeTeamInfo = teamsQuery.data?.teams.find((t) => t.name === selectedTeam);
   const teamSide: "home" | "away" = activeTeamInfo?.side ?? "home";
 
+  const networkEnabled = layer === "network" && selectedMatchId != null && Boolean(selectedTeam);
   const networkQueryA = useQuery({
     queryKey: [
       "network",
@@ -117,7 +120,7 @@ export function ExplorerPage({
         passType,
         minEdge,
       }),
-    enabled: selectedMatchId != null && Boolean(selectedTeam),
+    enabled: networkEnabled,
   });
 
   const summaryQueryA = useQuery({
@@ -129,7 +132,7 @@ export function ExplorerPage({
         startMin: windowA.startMin,
         endMin: windowA.endMin,
       }),
-    enabled: selectedMatchId != null && Boolean(selectedTeam),
+    enabled: networkEnabled,
   });
 
   const networkQueryB = useQuery({
@@ -151,7 +154,7 @@ export function ExplorerPage({
         passType,
         minEdge,
       }),
-    enabled: compareMode && selectedMatchId != null && Boolean(selectedTeam),
+    enabled: compareMode && networkEnabled,
   });
 
   const summaryQueryB = useQuery({
@@ -163,7 +166,7 @@ export function ExplorerPage({
         startMin: windowB.startMin,
         endMin: windowB.endMin,
       }),
-    enabled: compareMode && selectedMatchId != null && Boolean(selectedTeam),
+    enabled: compareMode && networkEnabled,
   });
 
   function handleCompetitionChange(compId: number) {
@@ -315,7 +318,17 @@ export function ExplorerPage({
 
       {showExplainer && <ExplainerPanel onClose={onCloseExplainer} />}
 
+      <div role="group" aria-label="Analysis layer" className="flex flex-wrap gap-2">
+        {([["network", "Pass Network"], ["possession_value", "Threat Map (xT)"],
+           ["sequence_clustering", "Build-up Styles"]] as const).map(([id, label]) =>
+          <button key={id} type="button" aria-pressed={id === layer}
+            className={`btn btn-sm ${id === layer ? "btn-primary" : "btn-outline"}`}
+            onClick={() => setLayer(id)}>{label}</button>
+        )}
+      </div>
+
       <FilterBar
+        showNetworkFilters={layer === "network"}
         maxMinute={maxMinute}
         windowA={windowA}
         windowB={windowB}
@@ -338,7 +351,16 @@ export function ExplorerPage({
         />
       )}
 
-      {!competitionsQuery.isError && !compareMode && (
+      {layer !== "network" && selectedMatchId != null && selectedTeam && (
+        <div className={compareMode ? "grid gap-4 lg:grid-cols-2" : "max-w-4xl"}>
+          {(compareMode ? [windowA, windowB] : [windowA]).map((win, i) =>
+            <AnalysisPanel key={`${i}-${selectedMatchId}-${selectedTeam}-${win.startMin}-${win.endMin}`}
+              layer={layer} matchId={selectedMatchId} team={selectedTeam} teamSide={teamSide} window={win} />
+          )}
+        </div>
+      )}
+
+      {!competitionsQuery.isError && layer === "network" && !compareMode && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-8">
             {renderPitchCard(
@@ -360,7 +382,7 @@ export function ExplorerPage({
         </div>
       )}
 
-      {!competitionsQuery.isError && compareMode && (
+      {!competitionsQuery.isError && layer === "network" && compareMode && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="space-y-4">
             {renderPitchCard(

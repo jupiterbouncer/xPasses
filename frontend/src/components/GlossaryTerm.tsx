@@ -10,6 +10,8 @@ const GLOSSARY: Record<string, string> = {
     "The final pass directly leading to a teammate's shot on goal (including assists).",
   xt:
     "Expected Threat (xT): measures how much a pass increases the team's chance of scoring soon.",
+  "build-up style":
+    "A group of passing chains with similar starting positions, movement and speed. Each example is a real possession from this window.",
   overload:
     "Packing extra players into one area of the pitch to outnumber defenders and create a free teammate.",
   "low-sample":

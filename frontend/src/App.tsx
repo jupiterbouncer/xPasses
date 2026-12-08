@@ -9,13 +9,13 @@ const ROADMAP_MODULES = [
   {
     key: "sequence_clustering",
     title: "Playing Style Clusters",
-    phase: "Phase 2",
-    summary: "Embeds possession sequences over 12×8 zones and clusters build-up patterns.",
+    phase: "Available",
+    summary: "Groups similar passing chains and shows an example of each build-up style.",
   },
   {
     key: "possession_value",
     title: "Possession Value (xT)",
-    phase: "Phase 2",
+    phase: "Available",
     summary: "Scores passes by how much they increase scoring probability across pitch zones.",
   },
   {
@@ -102,7 +102,7 @@ export function App() {
               </button>
             </div>
             <p className="m-0 text-xs" style={{ color: "var(--text-muted)" }}>
-              Backend interfaces and 501 routes are ready under <code>/api/models/*</code>.
+              Explore threat and build-up styles using the layer switcher.
             </p>
             <div className="space-y-2.5">
               {ROADMAP_MODULES.map((mod) => (
