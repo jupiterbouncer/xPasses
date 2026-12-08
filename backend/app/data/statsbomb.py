@@ -10,7 +10,7 @@ from typing import Any, Optional
 import httpx
 import pandas as pd
 
-from app.config import CACHE_DIR, PITCH_LENGTH, PITCH_WIDTH, STATSBOMB_BASE_URL
+from app.config import CACHE_DIR, DEMO_DIR, PITCH_LENGTH, PITCH_WIDTH, STATSBOMB_BASE_URL
 from app.data.cache import read_json, read_parquet, write_json, write_parquet
 from app.data.schemas import (
     CompetitionSeason,
@@ -29,10 +29,16 @@ def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, float(value)))
 
 
+def _read_path(path: Path, cache_dir: Path) -> Path:
+    if cache_dir == CACHE_DIR and not path.exists():
+        return DEMO_DIR / path.relative_to(cache_dir)
+    return path
+
+
 def _fetch_json(relative_path: str, cache_dir: Path = CACHE_DIR) -> Any:
     """Fetch JSON from local cache or StatsBomb Open Data GitHub repo."""
     cache_path = cache_dir / relative_path
-    cached = read_json(cache_path)
+    cached = read_json(_read_path(cache_path, cache_dir))
     if cached is not None:
         return cached
 
@@ -114,7 +120,7 @@ def get_matches(
         matches.append(info)
         # Index match metadata individually for fast cold lookups on /matches/{id}/teams.
         index_path = cache_dir / "match_index" / f"{match_id}.json"
-        if not index_path.exists():
+        if not _read_path(index_path, cache_dir).exists():
             write_json(index_path, info.model_dump())
 
     matches.sort(key=lambda m: (m.match_date, m.match_id))
@@ -329,8 +335,8 @@ def _load_match_passes(match_id: int, cache_dir: Path) -> tuple[list[Pass], dict
     parquet_path = cache_dir / "processed" / f"{match_id}_passes.parquet"
     meta_path = cache_dir / "processed" / f"{match_id}_meta.json"
 
-    cached_df = read_parquet(parquet_path)
-    cached_meta = read_json(meta_path)
+    cached_df = read_parquet(_read_path(parquet_path, cache_dir))
+    cached_meta = read_json(_read_path(meta_path, cache_dir))
     if cached_df is not None and cached_meta is not None:
         return _dataframe_to_passes(cached_df), cached_meta
 
@@ -339,7 +345,7 @@ def _load_match_passes(match_id: int, cache_dir: Path) -> tuple[list[Pass], dict
     passes, meta = normalize_events_to_passes(match_id, events, jersey_lookup=jersey_lookup)
 
     # Enrich teams from match_index if available so home/away ordering is guaranteed.
-    match_index = read_json(cache_dir / "match_index" / f"{match_id}.json")
+    match_index = read_json(_read_path(cache_dir / "match_index" / f"{match_id}.json", cache_dir))
     if isinstance(match_index, dict):
         meta["home_team"] = match_index.get("home_team")
         meta["away_team"] = match_index.get("away_team")

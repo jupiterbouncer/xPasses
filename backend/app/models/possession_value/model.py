@@ -8,8 +8,8 @@ from typing import Any
 
 import numpy as np
 
-from app.config import BACKEND_ROOT
-from app.data.cache import read_json, write_json
+from app.config import CACHE_ROOT
+from app.data.cache import read_json
 from app.data.schemas import Pass, PossessionAction
 from app.features.zones import PitchZoneGrid
 from app.models.base import BaseTacticalModel
@@ -80,11 +80,10 @@ class PossessionValueModel(BaseTacticalModel):
 
 def load_reference_model() -> tuple[PossessionValueModel, str]:
     """The shipped tournament sample makes first use independent of network access."""
-    path = BACKEND_ROOT / ".cache" / "models" / "xt_12x8.json"
+    path = CACHE_ROOT / "models" / "xt_12x8.json"
     weights = read_json(path)
     if weights is None:
         weights = read_json(Path(__file__).with_name("xt_reference.json"))
-        write_json(path, weights)
     model = PossessionValueModel()
     model.surface = np.asarray(weights["xt_surface"], dtype=float)
     return model, weights["sample"]
