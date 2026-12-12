@@ -67,6 +67,7 @@ export const apiClient = {
     endMin: number;
     passType: PassFilterType;
     minEdge: number;
+    includeSubs: boolean;
   }): Promise<PassNetwork> => {
     const params = new URLSearchParams({
       team: args.team,
@@ -74,6 +75,7 @@ export const apiClient = {
       end_min: String(args.endMin),
       pass_type: args.passType,
       min_edge: String(args.minEdge),
+      include_subs: String(args.includeSubs),
     });
     return requestJson<PassNetwork>(`/api/matches/${args.matchId}/network?${params.toString()}`);
   },

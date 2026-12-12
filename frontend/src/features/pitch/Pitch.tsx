@@ -46,7 +46,7 @@ type HoverTooltip =
 function shortName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
   if (parts.length <= 1) return fullName;
-  return parts[parts.length - 1];
+  return parts.length === 2 ? parts[1] : parts.slice(-2).join(" ");
 }
 
 export function edgeKey(edge: Pick<NetworkEdge, "source" | "target">): string {
@@ -302,7 +302,7 @@ export function Pitch({
               <g
                 key={key}
                 className="cursor-pointer"
-                opacity={dimmed ? 0.18 : isSelected ? 1 : 0.78}
+                opacity={dimmed ? 0.12 : isSelected || isConnectedToSelectedPlayer ? 1 : 0.54}
                 onMouseEnter={() => setTooltip({ kind: "edge", x: midX, y: midY, edge })}
                 onMouseLeave={() => setTooltip(null)}
                 onClick={(ev) => {
@@ -397,18 +397,7 @@ export function Pitch({
                   {node.jersey_number ?? "·"}
                 </text>
 
-                {/* Minimal surname pill */}
-                <g transform={`translate(${cx}, ${cy + r + 12})`}>
-                  <rect
-                    x={-Math.max(24, shortName(node.player).length * 3.6 + 7)}
-                    y={-8.5}
-                    width={Math.max(48, shortName(node.player).length * 7.2 + 14)}
-                    height={14}
-                    rx={4}
-                    fill="var(--bg-card)"
-                    stroke="var(--pitch-line)"
-                    strokeWidth={1.2}
-                  />
+                <g transform={`translate(${cx}, ${cy + r + 10})`}>
                   <text
                     x={0}
                     y={2}
@@ -416,10 +405,12 @@ export function Pitch({
                     fill="var(--text-dark)"
                     fontFamily="var(--font-body)"
                     fontWeight={700}
-                    fontSize={compact ? 8 : 9}
+                    stroke="var(--pitch-turf-light)"
+                    strokeWidth={3}
+                    paintOrder="stroke"
+                    fontSize={compact ? 9 : 10}
                   >
-                    {shortName(node.player)}
-                    {node.low_sample ? " *" : ""}
+                    {node.display_name ?? shortName(node.player)}
                   </text>
                 </g>
               </g>
@@ -465,14 +456,14 @@ export function Pitch({
               </div>
               {tooltip.node.low_sample && (
                 <div className="mt-1 font-semibold" style={{ color: "var(--text-dark)" }}>
-                  * Sub / fewer than 5 passes
+                  Fewer than 5 passes
                 </div>
               )}
             </div>
           ) : (
             <div>
               <div className="font-heading font-bold" style={{ color: "var(--text-dark)" }}>
-                {shortName(tooltip.edge.source)} → {shortName(tooltip.edge.target)}
+                {nodeMap.get(tooltip.edge.source)?.display_name ?? shortName(tooltip.edge.source)} → {nodeMap.get(tooltip.edge.target)?.display_name ?? shortName(tooltip.edge.target)}
               </div>
               <div className="mt-0.5 font-medium" style={{ color: "var(--text-muted)" }}>
                 {tooltip.edge.count} {tooltip.edge.count === 1 ? "pass" : "passes"} (

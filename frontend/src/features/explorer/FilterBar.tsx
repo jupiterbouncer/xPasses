@@ -18,6 +18,8 @@ interface FilterBarProps {
   onChangeMinEdge: (v: number) => void;
   compareMode: boolean;
   showNetworkFilters: boolean;
+  includeSubs: boolean;
+  onChangeIncludeSubs: (enabled: boolean) => void;
 }
 
 const PASS_TYPE_OPTIONS: { value: PassFilterType; label: string; term?: string }[] = [
@@ -39,6 +41,8 @@ export function FilterBar({
   onChangeMinEdge,
   compareMode,
   showNetworkFilters,
+  includeSubs,
+  onChangeIncludeSubs,
 }: FilterBarProps) {
   const safeMax = Math.max(90, maxMinute);
 
@@ -144,6 +148,11 @@ export function FilterBar({
             <GlossaryTerm term="progressive pass" label="?" />
           </span>
         </div>
+
+        <label className="flex items-center gap-2 text-xs font-bold">
+          <input type="checkbox" checked={includeSubs} onChange={e => onChangeIncludeSubs(e.target.checked)} />
+          Include substitutes
+        </label>
 
         <label className="flex items-center gap-3 text-xs font-bold" style={{ color: "var(--text-muted)" }}>
           <span>Min passes / link: {minEdge}+</span>

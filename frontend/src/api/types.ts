@@ -45,6 +45,7 @@ export interface MatchTeams {
 }
 
 export interface NetworkNode {
+  display_name: string | null;
   player: string;
   jersey_number: number | null;
   avg_x: number;
@@ -67,6 +68,7 @@ export interface NetworkEdge {
 }
 
 export interface PassNetwork {
+  starters_only: boolean;
   match_id: number;
   team: string;
   start_min: number;

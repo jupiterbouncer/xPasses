@@ -36,7 +36,7 @@ export function ExplainerPanel({ onClose }: ExplainerPanelProps) {
           <div className="font-heading font-bold">Rings &amp; dashed borders</div>
           <p className="mt-1 mb-0 leading-relaxed" style={{ color: "var(--text-muted)" }}>
             A pulsing ring marks the top hub. Dashed outlines flag{" "}
-            <GlossaryTerm term="low-sample" label="low-sample" /> substitutes (&lt;5 passes).
+            <GlossaryTerm term="low-sample" label="low-sample" /> players (&lt;5 passes).
           </p>
         </div>
         <div>

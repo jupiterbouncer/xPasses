@@ -30,7 +30,8 @@ export function ExplorerPage({
   const [windowA, setWindowA] = useState<TimeWindow>({ startMin: 0, endMin: 95 });
   const [windowB, setWindowB] = useState<TimeWindow>({ startMin: 45, endMin: 95 });
   const [passType, setPassType] = useState<PassFilterType>("all");
-  const [minEdge, setMinEdge] = useState<number>(3);
+  const [minEdge, setMinEdge] = useState<number>(5);
+  const [includeSubs, setIncludeSubs] = useState(false);
 
   const [selectedNode, setSelectedNode] = useState<NetworkNode | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<NetworkEdge | null>(null);
@@ -110,6 +111,7 @@ export function ExplorerPage({
       windowA.endMin,
       passType,
       minEdge,
+      includeSubs,
     ],
     queryFn: () =>
       apiClient.getPassNetwork({
@@ -119,6 +121,7 @@ export function ExplorerPage({
         endMin: windowA.endMin,
         passType,
         minEdge,
+        includeSubs,
       }),
     enabled: networkEnabled,
   });
@@ -144,6 +147,7 @@ export function ExplorerPage({
       windowB.endMin,
       passType,
       minEdge,
+      includeSubs,
     ],
     queryFn: () =>
       apiClient.getPassNetwork({
@@ -153,6 +157,7 @@ export function ExplorerPage({
         endMin: windowB.endMin,
         passType,
         minEdge,
+        includeSubs,
       }),
     enabled: compareMode && networkEnabled,
   });
@@ -252,7 +257,7 @@ export function ExplorerPage({
             {title}
           </h2>
           <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
-            {net.filtered_pass_count} passes · {net.nodes.length} players · {net.edges.length} links
+            {net.starters_only ? "Starting XI" : includeSubs ? "All players" : "Lineup unavailable · All players"} · {net.filtered_pass_count} passes · {net.nodes.length} players · {net.edges.length} links
           </span>
         </div>
 
@@ -329,6 +334,12 @@ export function ExplorerPage({
 
       <FilterBar
         showNetworkFilters={layer === "network"}
+        includeSubs={includeSubs}
+        onChangeIncludeSubs={(enabled) => {
+          setIncludeSubs(enabled);
+          setSelectedNode(null);
+          setSelectedEdge(null);
+        }}
         maxMinute={maxMinute}
         windowA={windowA}
         windowB={windowB}

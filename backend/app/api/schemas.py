@@ -72,6 +72,7 @@ class MatchTeamsResponse(BaseModel):
 class NetworkNodeResponse(BaseModel):
     """Player node on the 120x80 StatsBomb pitch."""
 
+    display_name: Optional[str] = None
     player: str
     jersey_number: Optional[int] = None
     avg_x: float = Field(ge=0.0, le=120.0)
@@ -98,6 +99,7 @@ class NetworkEdgeResponse(BaseModel):
 class PassNetworkResponse(BaseModel):
     """Complete pass network graph payload ready for SVG/D3 rendering."""
 
+    starters_only: bool
     match_id: int
     team: str
     start_min: int

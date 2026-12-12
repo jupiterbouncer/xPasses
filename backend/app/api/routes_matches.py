@@ -26,6 +26,7 @@ from app.data.statsbomb import (
     get_competitions,
     get_match_passes_and_meta,
     get_match_teams,
+    get_network_lineup,
     get_matches,
 )
 from app.features.network import build_pass_network
@@ -164,6 +165,7 @@ def get_match_network(
     end_min: int = Query(120, ge=0, le=150, description="Inclusive end minute"),
     pass_type: PassTypeQuery = Query("all", description="Pass filter category"),
     min_edge: int = Query(1, ge=1, le=50, description="Minimum passes required for an edge"),
+    include_subs: bool = Query(True, description="Include substitute players on the pass map"),
 ) -> PassNetworkResponse:
     """Compute player average positions and directed pass links for the chosen window."""
     if start_min > end_min:
@@ -178,6 +180,13 @@ def get_match_network(
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     resolved_team = _resolve_team_name(team, {p.team for p in passes})
+    starters, display_names = get_network_lineup(match_id, resolved_team)
+    starters_only = not include_subs and len(starters) == 11
+    if starters_only:
+        passes = [
+            p for p in passes
+            if p.player_id in starters and (p.recipient is None or p.recipient_id in starters)
+        ]
     network = build_pass_network(
         passes,
         team=resolved_team,
@@ -198,7 +207,9 @@ def get_match_network(
         total_passes_in_window=network.total_passes_in_window,
         filtered_pass_count=network.filtered_pass_count,
         low_sample_threshold=network.low_sample_threshold,
-        nodes=[NetworkNodeResponse(**asdict(n)) for n in network.nodes],
+        starters_only=starters_only,
+        nodes=[NetworkNodeResponse(**asdict(n), display_name=display_names.get(n.player))
+               for n in network.nodes],
         edges=[NetworkEdgeResponse(**asdict(e)) for e in network.edges],
     )
 

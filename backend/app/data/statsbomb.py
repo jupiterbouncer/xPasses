@@ -127,6 +127,38 @@ def get_matches(
     return matches
 
 
+@lru_cache(maxsize=16)
+def get_network_lineup(match_id: int, team: str, cache_dir: Path = CACHE_DIR) -> tuple[set[int], dict[str, str]]:
+    """Look up kickoff players and familiar names without changing pass identities."""
+    try:
+        squads = _fetch_json(f"lineups/{match_id}.json", cache_dir)
+    except StatsBombClientError:
+        squads = []
+    starters = set()
+    names = {}
+    for squad in squads:
+        if squad["team_name"] != team:
+            continue
+        for player in squad["lineup"]:
+            full = player["player_name"]
+            nickname = player.get("player_nickname")
+            if player["player_id"] == 5503:  # Lionel Andrés Messi Cuccittini
+                names[full] = "Messi"
+            elif nickname and nickname != full:
+                names[full] = nickname
+            if any(pos.get("start_reason") == "Starting XI" for pos in player.get("positions", [])):
+                starters.add(player["player_id"])
+    if len(starters) != 11:
+        # Older lineup files may lack position history. The event feed records kickoff.
+        starters.clear()
+        events = read_json(_read_path(cache_dir / "events" / f"{match_id}.json", cache_dir)) or []
+        for event in events:
+            if event["type"]["name"] == "Starting XI" and event["team"]["name"] == team:
+                starters.update(slot["player"]["id"] for slot in event["tactics"]["lineup"])
+                break
+    return starters, names
+
+
 def _build_jersey_lookup(match_id: int, cache_dir: Path) -> dict[int, int]:
     """Fetch lineups and map player_id -> jersey_number."""
     lookup: dict[int, int] = {}
