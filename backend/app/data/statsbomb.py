@@ -10,6 +10,7 @@ from typing import Any, Optional
 import httpx
 import pandas as pd
 
+from app.data import archive
 from app.config import CACHE_DIR, DEMO_DIR, PITCH_LENGTH, PITCH_WIDTH, STATSBOMB_BASE_URL
 from app.data.cache import read_json, read_parquet, write_json, write_parquet
 from app.data.schemas import (
@@ -67,7 +68,7 @@ def _fetch_json(relative_path: str, cache_dir: Path = CACHE_DIR) -> Any:
 def get_competitions(cache_dir: Path = CACHE_DIR) -> list[CompetitionSeason]:
     """Return available competition-seasons from StatsBomb Open Data."""
     raw = _fetch_json("competitions.json", cache_dir=cache_dir)
-    items: list[CompetitionSeason] = []
+    items: list[CompetitionSeason] = list(archive.catalog()[0])
     for row in raw:
         items.append(
             CompetitionSeason(
@@ -90,6 +91,8 @@ def get_matches(
     cache_dir: Path = CACHE_DIR,
 ) -> list[MatchSummaryInfo]:
     """Return matches for a given competition and season, caching match summaries."""
+    if season_id < 0:
+        return archive.catalog()[1].get((competition_id, season_id), [])
     raw = _fetch_json(f"matches/{competition_id}/{season_id}.json", cache_dir=cache_dir)
     matches: list[MatchSummaryInfo] = []
     for row in raw:
@@ -130,6 +133,8 @@ def get_matches(
 @lru_cache(maxsize=16)
 def get_network_lineup(match_id: int, team: str, cache_dir: Path = CACHE_DIR) -> tuple[set[int], dict[str, str]]:
     """Look up kickoff players and familiar names without changing pass identities."""
+    if match_id < 0:
+        return set(archive.load_match(match_id)[2].get(team, [])), {}
     try:
         squads = _fetch_json(f"lineups/{match_id}.json", cache_dir)
     except StatsBombClientError:
@@ -359,6 +364,11 @@ def get_match_passes_and_meta(
     cache_dir: Path = CACHE_DIR,
 ) -> tuple[list[Pass], dict[str, Any]]:
     """Load normalized passes and metadata for a match, using Parquet cache when available."""
+    if match_id < 0:
+        if match_id not in archive.catalog()[2]:
+            raise StatsBombClientError(f"Unknown archive match {match_id}.")
+        passes, meta, _ = archive.load_match(match_id)
+        return passes, meta
     return _load_match_passes(match_id, cache_dir)
 
 

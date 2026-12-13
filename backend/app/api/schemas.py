@@ -67,6 +67,7 @@ class MatchTeamsResponse(BaseModel):
     season_name: Optional[str] = None
     match_date: Optional[str] = None
     teams: list[TeamInfoResponse]
+    sources: dict[str, str]
 
 
 class NetworkNodeResponse(BaseModel):

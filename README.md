@@ -1,16 +1,34 @@
 # xPasses
 
-An interactive football tactical analysis web application built for both curious football fans and analysts. Pick any match from StatsBomb Open Data and explore how a team moves the ball through an intuitive **Pass Network Explorer**, plain-English summaries, and side-by-side time-window comparisons.
+Explore a team's passing network, threat map and possession patterns. The opening match is Spain–Argentina, the 2026 World Cup final. Use the competition and season selectors to explore other matches. Each match links to its data sources below the picker.
 
 ---
 
 ## Tech Stack
 
 - **Backend:** Python 3.11+, FastAPI, pandas, numpy, networkx, scikit-learn, pydantic, pyarrow (Parquet + JSON local file cache)
-- **Data:** StatsBomb Open Data (`statsbomb/open-data` on GitHub), cached locally under `backend/.cache/statsbomb/`
+- **Data:** Bundled recent-match archives in `backend/demo_data/archives/` and StatsBomb Open Data cached under `backend/.cache/statsbomb/`
 - **Frontend:** React 19, Vite, TypeScript, Tailwind CSS v4, D3 v7, TanStack React Query v5
 
 ---
+
+## Recent match coverage
+
+| Competition | 2024/25 | 2025/26 | 2026/27 snapshot |
+| --- | ---: | ---: | ---: |
+| Premier League | 380 | 380 | 140 |
+| La Liga | 380 | 380 | 151 |
+| Champions League | 189 | 189 | 99 |
+| Bundesliga | — | 306 | — |
+| Ligue 1 | — | 304 | — |
+
+The 2026 World Cup archive contains all 104 matches. The club snapshot includes published matches with pass events and starting lineups. Each archive is read locally on Vercel. The data import runs before deployment.
+
+- For the World Cup, pass the downloaded event ZIP to `python backend/import_openplay.py <zip>`. Starting players and shirt numbers come from the opening formations. The importer converts the bottom-origin pitch coordinates and includes extra-time goals. [World Cup source snapshot](https://github.com/nlbair/wc2026-events/tree/4674e5c674a852a60def48456d5bbfec0627932a)
+- For England, Spain and the Champions League, run `python backend/import_club_reports.py <checkout>` for each named repository. The importer joins each season's schedule to its published match reports by fixture ID. [XEPL snapshot](https://github.com/RShiri/XEPL/tree/a13bd5b18d079ca0bacb202bc1b2be415be4fdd3) · [XLALIGA snapshot](https://github.com/RShiri/XLALIGA/tree/9fe158c08fded65fc2acfa15a8f90874f261273b) · [XUCL snapshot](https://github.com/RShiri/XUCL/tree/d90c29078c105394b9ff9fc7cb8a3be49956c444)
+- For Germany and France, run `python backend/import_league_csv.py <footy_analysis/league_games> <football.json/2025-26>`. Fixture dates and both teams' goals identify the home and away legs. ESPN match reports resolve identical scorelines. [Event archive](https://github.com/caffeine1005/footy_analysis/tree/b68c9df50327f4ee06dea74cb32c987a45559ec6/league_games) · [Fixture archive](https://github.com/openfootball/football.json/tree/3b8066e9c5825a84536185b8f11482cee3c7cb97/2025-26)
+
+Use the backend development requirements for imports. Restart the API after replacing season files. Archive receivers and possession chains are inferred, and the RSoccer reports omit restart types. A future OpenPlay release can be imported with `python backend/import_openplay.py <parquet-directory>` when its season events, matches and lineups are available. [OpenPlay Python client](https://github.com/nlbair/openplay-py)
 
 ## Project Structure
 
@@ -113,7 +131,7 @@ cd backend
 ## API Endpoints
 
 - `GET /api/health` — Service health check
-- `GET /api/competitions` — Competitions & seasons from StatsBomb Open Data
+- `GET /api/competitions` — Available archive and StatsBomb seasons
 - `GET /api/matches?competition_id=&season_id=` — Matches for a competition & season
 - `GET /api/matches/{match_id}/teams` — Home/away teams & max minute (supports extra time)
 - `GET /api/matches/{match_id}/network?team=&start_min=&end_min=&pass_type=&min_edge=` — Player nodes & directed edges

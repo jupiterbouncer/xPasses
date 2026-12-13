@@ -63,7 +63,7 @@ export function AnalysisPanel({ layer, matchId, team, teamSide, window }: Analys
     <section className="neo-card space-y-3">
       <h2 className="font-heading text-base font-bold">{title}</h2>
       <Pitch {...pitchProps} pitchLabel={`Threat map for ${team}`} renderOverlay={helpers => heatmap(data.xt_surface, helpers)} />
-      <p className="text-xs">Stronger shading means a higher chance of scoring from that zone. Reference sample: {data.training_sample}.</p>
+      <p className="text-xs">Stronger shading means a higher chance of scoring from that zone. The reference sample is {data.training_sample}. <a className="underline" href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer">StatsBomb Open Data</a></p>
       <h3 className="font-bold">Team <GlossaryTerm term="xt" label="xT" /> added · {data.team_total_xt.toFixed(3)}</h3>
       {data.player_xt.length === 0 ? <p>No passes in this window.</p> :
         <div className="grid gap-4 text-sm sm:grid-cols-2">

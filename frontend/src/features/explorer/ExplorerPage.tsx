@@ -308,6 +308,7 @@ export function ExplorerPage({
         matchesLoading={matchesQuery.isLoading}
         teams={teamsQuery.data?.teams ?? []}
         teamsLoading={teamsQuery.isLoading}
+        sources={teamsQuery.data?.sources}
         selectedTeam={selectedTeam}
         onSelectCompetition={handleCompetitionChange}
         onSelectSeason={handleSeasonChange}

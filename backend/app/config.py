@@ -6,7 +6,7 @@ from tempfile import gettempdir
 
 APP_TITLE: str = "xPasses API"
 APP_DESCRIPTION: str = (
-    "Phase 1 tactical football pass-network explorer powered by StatsBomb Open Data."
+    "Tactical football pass-network explorer with archived match reports and StatsBomb Open Data."
 )
 APP_VERSION: str = "0.1.0"
 

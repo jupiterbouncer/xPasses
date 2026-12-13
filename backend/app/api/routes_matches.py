@@ -43,7 +43,7 @@ PassTypeQuery = Literal["all", "progressive", "into_final_third", "key_passes"]
     summary="List available competitions and seasons",
 )
 def list_competitions() -> list[CompetitionResponse]:
-    """Return StatsBomb Open Data competitions grouped with their available seasons."""
+    """Return competitions from the bundled archives and StatsBomb, grouped by season."""
     try:
         items = get_competitions()
     except StatsBombClientError as exc:
@@ -105,8 +105,8 @@ def list_competitions() -> list[CompetitionResponse]:
     summary="List matches for a competition and season",
 )
 def list_matches(
-    competition_id: int = Query(..., description="StatsBomb competition ID"),
-    season_id: int = Query(..., description="StatsBomb season ID"),
+    competition_id: int = Query(..., description="Competition ID from /api/competitions"),
+    season_id: int = Query(..., description="Season ID from /api/competitions"),
 ) -> list[MatchResponse]:
     """Return matches for the selected competition and season."""
     try:
@@ -135,6 +135,7 @@ def list_match_teams(match_id: int) -> MatchTeamsResponse:
         season_name=meta.get("season_name"),
         match_date=meta.get("match_date"),
         teams=[TeamInfoResponse(**r.model_dump()) for r in rosters],
+        sources=meta.get("sources", {"StatsBomb Open Data": "https://github.com/statsbomb/open-data"}),
     )
 
 

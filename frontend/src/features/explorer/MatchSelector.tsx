@@ -11,6 +11,7 @@ interface MatchSelectorProps {
   matchesLoading: boolean;
   teams: TeamInfo[];
   teamsLoading: boolean;
+  sources?: Record<string, string>;
   selectedTeam: string;
   onSelectCompetition: (id: number) => void;
   onSelectSeason: (id: number) => void;
@@ -30,6 +31,7 @@ export function MatchSelector({
   matchesLoading,
   teams,
   teamsLoading,
+  sources,
   selectedTeam,
   onSelectCompetition,
   onSelectSeason,
@@ -111,7 +113,7 @@ export function MatchSelector({
             {!matchesLoading && matches.length === 0 && <option value="">No matches</option>}
             {matches.map((m) => (
               <option key={m.match_id} value={m.match_id}>
-                {m.home_team} {m.home_score}–{m.away_score} {m.away_team}
+                {m.match_date} · {m.home_team} {m.home_score}–{m.away_score} {m.away_team}
               </option>
             ))}
           </select>
@@ -149,6 +151,16 @@ export function MatchSelector({
           </div>
         </div>
       </div>
+
+      {sources && (
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs" aria-label="Match data sources">
+          <span>Match data from</span>
+          {Object.entries(sources).map(([name, url]) => (
+            <a key={url} href={url} target="_blank" rel="noreferrer" className="underline">{name}</a>
+          ))}
+          {selectedMatchId != null && selectedMatchId < 0 && <span>Receivers and possessions are inferred from events.</span>}
+        </div>
+      )}
 
       {competitionsError && (
         <div className="flex items-center justify-between pt-1 text-xs">

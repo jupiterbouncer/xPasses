@@ -36,6 +36,7 @@ export interface TeamInfo {
 }
 
 export interface MatchTeams {
+  sources: Record<string, string>;
   match_id: number;
   max_minute: number;
   competition_name: string | null;
