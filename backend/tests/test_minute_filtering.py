@@ -59,7 +59,7 @@ def test_future_model_routes_return_501() -> None:
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
 
-    res = client.get("/api/models/simulation")
+    res = client.post("/api/models/simulation")
     assert res.status_code == 501
     body = res.json()
     assert body["model"] == "simulation"

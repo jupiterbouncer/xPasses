@@ -1,5 +1,20 @@
 # Phase 3 — Possession simulator
 
+The full-match baseline is implemented locally. The endpoint defaults to the zone with the most training starts. Each estimate uses up to 1,000 simulations with seed 42 and a limit of 30 passes per chain.
+
+### Baseline check
+
+The table covers held-out chains starting outside the final third in zones with training observations. Expected entries are the sum of each zone’s simulated entry probability multiplied by the number of held-out chains starting there.
+
+| Team | Evaluated chains | Observed entries | Expected entries |
+| --- | ---: | ---: | ---: |
+| Qatar | 18 | 3 | 3.9 |
+| Ecuador | 12 | 5 | 3.0 |
+| England | 14 | 5 | 4.8 |
+| Iran | 13 | 1 | 2.7 |
+
+These two matches exercise the calculation. Individual zones have few validation examples. Hosted response-time measurement and broader calibration are pending.
+
 ## First release
 
 For a selected team and starting zone outside the final third, estimate how often a passing chain reaches the final third before the chain ends. Show the estimate alongside observed outcomes and sample sizes. Start with Qatar–Ecuador, match `3857286`, which already ships with the app.

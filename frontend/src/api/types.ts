@@ -160,6 +160,26 @@ export interface BuildUpStyles extends ModelWindow {
   }[];
 }
 
+export type ExplorerLayer = ModelLayer | "network" | "simulation";
+
+export interface Simulation {
+  start_col: number;
+  start_row: number;
+  supported_zones: [number, number][];
+  rollouts: number;
+  entries: number;
+  stops: number;
+  unresolved: number;
+  entry_rate: number | null;
+  unresolved_rate: number | null;
+  training_starts: number;
+  training_passes: number;
+  held_out_chains: number;
+  held_out_entries: number;
+  observed_rate: number | null;
+  example_passes: PassSegment[];
+}
+
 export interface ModelStatusResponse {
   model: string;
   status: string;

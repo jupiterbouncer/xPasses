@@ -26,7 +26,7 @@ function heatmap(surface: number[][], { xScale, yScale }: PitchGeometryHelpers) 
   )));
 }
 
-function trajectory(passes: PassSegment[], marker: string, { xScale, yScale }: PitchGeometryHelpers) {
+export function trajectory(passes: PassSegment[], marker: string, { xScale, yScale }: PitchGeometryHelpers) {
   return <g>
     <defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="var(--cluster-stroke)" />

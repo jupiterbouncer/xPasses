@@ -1,27 +1,31 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../api/client";
-import type { ModelLayer, NetworkEdge, NetworkNode, PassFilterType } from "../../api/types";
+import type { ExplorerLayer, NetworkEdge, NetworkNode, PassFilterType } from "../../api/types";
 import { StatusCard } from "../../components/StatusCard";
 import { Pitch, edgeKey } from "../pitch/Pitch";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { ExplainerPanel } from "./ExplainerPanel";
 import { FilterBar, type TimeWindow } from "./FilterBar";
 import { MatchSelector } from "./MatchSelector";
+import { SimulationPanel } from "./SimulationPanel";
 import { SummaryPanel } from "./SummaryPanel";
 
 interface ExplorerPageProps {
+  layer: ExplorerLayer;
+  setLayer: (layer: ExplorerLayer) => void;
   compareMode: boolean;
   showExplainer: boolean;
   onCloseExplainer: () => void;
 }
 
 export function ExplorerPage({
+  layer,
+  setLayer,
   compareMode,
   showExplainer,
   onCloseExplainer,
 }: ExplorerPageProps) {
-  const [layer, setLayer] = useState<"network" | ModelLayer>("network");
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
   const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
@@ -325,14 +329,14 @@ export function ExplorerPage({
 
       <div role="group" aria-label="Analysis layer" className="flex flex-wrap gap-2">
         {([["network", "Pass Network"], ["possession_value", "Threat Map (xT)"],
-           ["sequence_clustering", "Build-up Styles"]] as const).map(([id, label]) =>
+           ["sequence_clustering", "Build-up Styles"], ["simulation", "Possession Simulator"]] as const).map(([id, label]) =>
           <button key={id} type="button" aria-pressed={id === layer}
             className={`btn btn-sm ${id === layer ? "btn-primary" : "btn-outline"}`}
             onClick={() => setLayer(id)}>{label}</button>
         )}
       </div>
 
-      <FilterBar
+      {layer !== "simulation" && <FilterBar
         showNetworkFilters={layer === "network"}
         includeSubs={includeSubs}
         onChangeIncludeSubs={(enabled) => {
@@ -350,7 +354,7 @@ export function ExplorerPage({
         minEdge={minEdge}
         onChangeMinEdge={setMinEdge}
         compareMode={compareMode}
-      />
+      />}
 
       {competitionsQuery.isError && (
         <StatusCard
@@ -362,7 +366,10 @@ export function ExplorerPage({
         />
       )}
 
-      {layer !== "network" && selectedMatchId != null && selectedTeam && (
+      {layer === "simulation" && selectedMatchId != null && selectedTeam &&
+        <SimulationPanel key={`${selectedMatchId}-${selectedTeam}`} matchId={selectedMatchId} team={selectedTeam} teamSide={teamSide} />}
+
+      {layer !== "network" && layer !== "simulation" && selectedMatchId != null && selectedTeam && (
         <div className={compareMode ? "grid gap-4 lg:grid-cols-2" : "max-w-4xl"}>
           {(compareMode ? [windowA, windowB] : [windowA]).map((win, i) =>
             <AnalysisPanel key={`${i}-${selectedMatchId}-${selectedTeam}-${win.startMin}-${win.endMin}`}

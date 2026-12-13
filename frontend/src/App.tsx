@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ExplorerLayer } from "./api/types";
 import { Header } from "./components/Header";
 import { Toast, type ToastMessage } from "./components/Toast";
 import { ExplorerPage } from "./features/explorer/ExplorerPage";
@@ -21,12 +22,13 @@ const ROADMAP_MODULES = [
   {
     key: "simulation",
     title: "Possession Simulator",
-    phase: "Phase 3",
-    summary: "Monte Carlo possession-chain rollouts and counterfactual shape adjustments.",
+    phase: "Available",
+    summary: "Estimate final-third entry from a starting zone and compare with held-out possessions.",
   },
 ];
 
 export function App() {
+  const [layer, setLayer] = useState<ExplorerLayer>("network");
   const [compareMode, setCompareMode] = useState(false);
   const [showExplainer, setShowExplainer] = useState(false);
   const [showRoadmap, setShowRoadmap] = useState(false);
@@ -59,7 +61,8 @@ export function App() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header
-        compareMode={compareMode}
+        canCompare={layer !== "simulation"}
+        compareMode={layer !== "simulation" && compareMode}
         onToggleCompare={() => setCompareMode((prev) => !prev)}
         showExplainer={showExplainer}
         onToggleExplainer={() => setShowExplainer((prev) => !prev)}
@@ -70,6 +73,8 @@ export function App() {
 
       <main className="flex-1">
         <ExplorerPage
+          layer={layer}
+          setLayer={setLayer}
           compareMode={compareMode}
           showExplainer={showExplainer}
           onCloseExplainer={() => setShowExplainer(false)}
@@ -102,7 +107,7 @@ export function App() {
               </button>
             </div>
             <p className="m-0 text-xs" style={{ color: "var(--text-muted)" }}>
-              Explore threat and build-up styles using the layer switcher.
+              Choose an analysis layer in the match explorer.
             </p>
             <div className="space-y-2.5">
               {ROADMAP_MODULES.map((mod) => (

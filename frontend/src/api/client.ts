@@ -3,6 +3,7 @@ import type {
   BuildUpStyles,
   MatchItem,
   ModelLayer,
+  Simulation,
   ThreatMap,
   MatchTeams,
   ModelStatusResponse,
@@ -99,6 +100,15 @@ export const apiClient = {
       match_id: String(matchId), team, start_min: String(start), end_min: String(end),
     });
     return requestJson<ThreatMap | BuildUpStyles>(`/api/models/${layer}?${params}`);
+  },
+
+  simulate: (matchId: number, team: string, zone?: [number, number]) => {
+    const params = new URLSearchParams({ match_id: String(matchId), team });
+    if (zone) {
+      params.set("start_col", String(zone[0]));
+      params.set("start_row", String(zone[1]));
+    }
+    return requestJson<Simulation>(`/api/models/simulation?${params}`);
   },
 
   getFutureModelInfo: (modelName: string): Promise<ModelStatusResponse> =>

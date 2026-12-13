@@ -1,4 +1,4 @@
-"""Match analysis routes and the Phase 3 simulation placeholder."""
+"""Tactical match analysis routes."""
 
 from typing import Annotated
 
@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 from app.api.routes_matches import _resolve_team_name
-from app.api.schemas import ModelNotImplementedResponse, PossessionValueResponse, SequenceClusteringResponse
+from app.api.schemas import ModelNotImplementedResponse, PossessionValueResponse, SequenceClusteringResponse, SimulationResponse
 from app.data.schemas import Pass
 from app.data.statsbomb import StatsBombClientError, get_match_passes_and_meta
 from app.features.progressive import filter_passes
@@ -48,7 +48,22 @@ def sequence_clustering(window: Window, k: int = Query(4, ge=1, le=20),
     return SequenceClusteringResponse(**context, **model.predict(passes))
 
 
-@router.api_route("/simulation", methods=["GET", "POST"], status_code=501,
+@router.get("/simulation", response_model=SimulationResponse)
+def simulate_possession(match_id: int, team: str, start_col: int | None = Query(None, ge=0, le=7),
+                        start_row: int | None = Query(None, ge=0, le=7)) -> SimulationResponse:
+    if (start_col is None) != (start_row is None):
+        raise HTTPException(422, "Provide both start_col and start_row to select a zone.")
+    try:
+        passes, _ = get_match_passes_and_meta(match_id)
+    except StatsBombClientError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    team = _resolve_team_name(team, {p.team for p in passes})
+    model = PossessionSimulationModel().fit([p for p in passes if p.team == team])
+    zone = (start_col, start_row) if start_col is not None else None
+    return SimulationResponse(match_id=match_id, team=team, **model.simulate(start_zone=zone))
+
+
+@router.api_route("/simulation", methods=["POST"], status_code=501,
                   response_model=ModelNotImplementedResponse)
 def simulation() -> JSONResponse:
     model = PossessionSimulationModel()

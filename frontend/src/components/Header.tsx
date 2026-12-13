@@ -4,6 +4,7 @@ import xPassesLogoLight from "../assets/xpasses-logo.svg";
 import xPassesLogoDark from "../assets/xpasses-logo-light-text.svg";
 
 interface HeaderProps {
+  canCompare: boolean;
   compareMode: boolean;
   onToggleCompare: () => void;
   showExplainer: boolean;
@@ -14,6 +15,7 @@ interface HeaderProps {
 }
 
 export function Header({
+  canCompare,
   compareMode,
   onToggleCompare,
   showExplainer,
@@ -46,6 +48,8 @@ export function Header({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={!canCompare}
+            title={canCompare ? undefined : "Simulation uses full-match possessions"}
             aria-pressed={compareMode}
             onClick={onToggleCompare}
             className={`btn btn-sm ${compareMode ? "btn-primary" : "btn-outline"}`}

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -208,6 +208,29 @@ class SequenceClusteringResponse(ModelWindow):
     total_sequences: int
     k: int
     clusters: list[SequenceCluster]
+
+
+class SimulationResponse(BaseModel):
+    match_id: int
+    team: str
+    start_col: int
+    start_row: int
+    supported_zones: list[tuple[int, int]]
+    status: Literal["ready", "insufficient_data"]
+    seed: int
+    rollout_budget: int
+    rollouts: int
+    entries: int
+    stops: int
+    unresolved: int
+    entry_rate: Optional[float]
+    unresolved_rate: Optional[float]
+    training_starts: int
+    training_passes: int
+    held_out_chains: int
+    held_out_entries: int
+    observed_rate: Optional[float]
+    example_passes: list[PassSegment]
 
 
 class ModelNotImplementedResponse(BaseModel):

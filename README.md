@@ -44,7 +44,7 @@ xPasses/
 │   │   └── api/
 │   │       ├── schemas.py        # Typed API response models
 │   │       ├── routes_matches.py # Competitions, matches, teams, network, summary
-│   │       └── routes_models.py  # Threat map, build-up styles, and simulation roadmap
+│   │       └── routes_models.py  # Threat map, build-up styles, and possession simulation
 │   └── tests/
 │       ├── test_coordinates_and_zones.py
 │       ├── test_progressive.py
@@ -121,7 +121,7 @@ cd backend
 - `GET /api/models/possession_value?match_id=3857286&team=Qatar` returns the 8-row by 12-column threat map, team total, player contributions and ten highest-valued passes.
 - `GET /api/models/sequence_clustering?match_id=3857286&team=Qatar` groups passing chains. Optional parameters include `k` (default 4) and `min_passes` (default 3).
 - Both models accept inclusive `start_min` and `end_min` filters, defaulting to 0 and 130.
-- `GET|POST /api/models/simulation` returns HTTP 501 with Phase 3 roadmap details.
+- `GET /api/models/simulation?match_id=3857286&team=Qatar` simulates full-match passing chains. Supply both `start_col` and `start_row` (zero-based, 0–7), or omit both to use the best-supported start.
 
 ---
 
@@ -129,4 +129,4 @@ cd backend
 
 1. **Build-up Styles** groups possessions by their movement, length, tempo and progression using standardized features and K-means. The pitch shows the observed chain closest to each group’s center. Compare mode fits each window independently.
 2. **Threat Map** uses a common StatsBomb reference surface fitted on 30 matches from the 2022 FIFA World Cup, ordered by match date and ID. The model counts goals, shots, completed passes and carries. Zones without shots contribute zero immediate goal probability. Completed passes earn the difference between destination and starting values, and incomplete passes score zero. The bundled weights and match IDs are in `backend/app/models/possession_value/xt_reference.json`.
-3. **Phase 3 — Match & Possession Simulator (`app/models/simulation`):** Monte Carlo possession-flow rollouts and counterfactual player-positioning simulations.
+3. **Possession Simulator** estimates final-third entry using 1,000 seeded chains with a 30-pass cap. Counts from held-out possessions provide a separate observed comparison.

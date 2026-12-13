@@ -27,4 +27,4 @@ def test_model_routes_filter_team_and_minutes(monkeypatch):
         assert client.get(path, params=dict(params, start_min=6)).status_code == 400
         empty = client.get(path, params=dict(params, end_min=20, start_min=20)).json()
         assert empty.get("clusters", empty.get("player_xt")) == []
-    assert client.get("/api/models/simulation").status_code == 501
+    assert client.get("/api/models/simulation").status_code == 422
