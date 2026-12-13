@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { CircleHelp, ListFilter, UsersRound } from "lucide-react";
+import { TraceButton } from "../../components/TraceButton";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../api/client";
-import type { ExplorerLayer, NetworkEdge, NetworkNode, PassFilterType } from "../../api/types";
+import type { ExplorerLayer, PassNetwork, NetworkEdge, NetworkNode, PassFilterType } from "../../api/types";
 import { StatusCard } from "../../components/StatusCard";
 import { Pitch, edgeKey } from "../pitch/Pitch";
 import { AnalysisPanel } from "./AnalysisPanel";
@@ -11,21 +13,13 @@ import { MatchSelector } from "./MatchSelector";
 import { SimulationPanel } from "./SimulationPanel";
 import { SummaryPanel } from "./SummaryPanel";
 
-interface ExplorerPageProps {
-  layer: ExplorerLayer;
-  setLayer: (layer: ExplorerLayer) => void;
-  compareMode: boolean;
-  showExplainer: boolean;
-  onCloseExplainer: () => void;
-}
-
-export function ExplorerPage({
-  layer,
-  setLayer,
-  compareMode,
-  showExplainer,
-  onCloseExplainer,
-}: ExplorerPageProps) {
+export function ExplorerPage() {
+  const [layer, setLayer] = useState<ExplorerLayer>("network");
+  const [compare, setCompare] = useState(false);
+  const compareMode = compare && layer !== "simulation";
+  const [showFilters, setShowFilters] = useState(false);
+  const [showExplainer, setShowExplainer] = useState(false);
+  const [animateGraph, setAnimateGraph] = useState(true);
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<number | null>(null);
   const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
@@ -106,6 +100,9 @@ export function ExplorerPage({
   const teamSide: "home" | "away" = activeTeamInfo?.side ?? "home";
 
   const networkEnabled = layer === "network" && selectedMatchId != null && Boolean(selectedTeam);
+  // Keep the current pitch mounted while filters refresh the same team's events.
+  const sameTeamNetwork = (previous?: PassNetwork) =>
+    previous?.match_id === selectedMatchId && previous?.team === selectedTeam ? previous : undefined;
   const networkQueryA = useQuery({
     queryKey: [
       "network",
@@ -128,6 +125,7 @@ export function ExplorerPage({
         includeSubs,
       }),
     enabled: networkEnabled,
+    placeholderData: sameTeamNetwork,
   });
 
   const summaryQueryA = useQuery({
@@ -164,6 +162,7 @@ export function ExplorerPage({
         includeSubs,
       }),
     enabled: compareMode && networkEnabled,
+    placeholderData: sameTeamNetwork,
   });
 
   const summaryQueryB = useQuery({
@@ -179,6 +178,8 @@ export function ExplorerPage({
   });
 
   function handleCompetitionChange(compId: number) {
+    setIncludeSubs(false);
+    setAnimateGraph(true);
     setSelectedCompetitionId(compId);
     const comp = competitionsQuery.data?.find((c) => c.competition_id === compId);
     setSelectedSeasonId(comp?.seasons[0]?.season_id ?? null);
@@ -189,6 +190,8 @@ export function ExplorerPage({
   }
 
   function handleSeasonChange(seasonId: number) {
+    setIncludeSubs(false);
+    setAnimateGraph(true);
     setSelectedSeasonId(seasonId);
     setSelectedMatchId(null);
     setSelectedTeam("");
@@ -201,16 +204,6 @@ export function ExplorerPage({
     query: typeof networkQueryA,
     compact: boolean
   ) {
-    if (query.isLoading) {
-      return (
-        <StatusCard
-          variant="loading"
-          title="Loading pass network"
-          description="Fetching match events and computing player positions."
-        />
-      );
-    }
-
     if (query.isError) {
       return (
         <StatusCard
@@ -228,17 +221,14 @@ export function ExplorerPage({
     }
 
     const net = query.data;
-    if (!net) {
-      return (
-        <StatusCard
-          variant="empty"
-          title="Select a match"
-          description="Pick a competition, season, match, and team above."
-        />
-      );
+    if (!net && (matchesQuery.isError || teamsQuery.isError)) {
+      return <StatusCard variant="error" title="Could not load match details" description="Retry to load this fixture."
+        actionLabel="Retry" onAction={() => matchesQuery.isError ? void matchesQuery.refetch() : void teamsQuery.refetch()} />;
     }
-
-    if (net.nodes.length === 0) {
+    if (!net && matchesQuery.isSuccess && !matchesQuery.data.length) {
+      return <StatusCard variant="empty" title="No matches in this season" description="Choose another season under Change match." />;
+    }
+    if (net && net.nodes.length === 0) {
       return (
         <StatusCard
           variant="empty"
@@ -255,21 +245,23 @@ export function ExplorerPage({
     }
 
     return (
-      <div className="neo-card space-y-2.5">
+      <div className="neo-card pitch-card space-y-2.5" aria-busy={query.isFetching}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-heading m-0 text-base font-bold" style={{ color: "var(--text-dark)" }}>
-            {title}
+            {net ? title : "Loading pass network…"}
           </h2>
           <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
-            {net.starters_only ? "Starting XI" : includeSubs ? "All players" : "Lineup unavailable · All players"} · {net.filtered_pass_count} passes · {net.nodes.length} players · {net.edges.length} links
+            {net && <>{net.starters_only ? "Starting XI" : includeSubs ? "All players" : "Lineup unavailable · All players"} · {net.filtered_pass_count} passes · {net.nodes.length} players · {net.edges.length} links</>}
           </span>
         </div>
 
         <Pitch
-          nodes={net.nodes}
-          edges={net.edges}
+          nodes={net?.nodes ?? []}
+          graphScope={`${selectedMatchId}-${selectedTeam}`}
+          animateGraph={animateGraph}
+          edges={net?.edges ?? []}
           teamSide={teamSide}
-          teamName={net.team}
+          teamName={net?.team ?? selectedTeam}
           selectedPlayer={selectedNode?.player ?? null}
           selectedEdgeKey={selectedEdge ? edgeKey(selectedEdge) : null}
           onSelectPlayer={setSelectedNode}
@@ -278,8 +270,8 @@ export function ExplorerPage({
         />
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
-          <span>Node size = passes made · Ring = top hub · Dashed = &lt;{net.low_sample_threshold} passes</span>
-          {net.edges.length === 0 && (
+          <span>Larger circles indicate more passes.</span>
+          {net?.edges.length === 0 && (
             <button
               type="button"
               onClick={() => setMinEdge(1)}
@@ -293,14 +285,18 @@ export function ExplorerPage({
     );
   }
 
+  const sources = teamsQuery.data?.sources;
+  const credits = sources && <footer className="match-credits" aria-label="Match data sources">
+    <span>Match data from </span>{Object.entries(sources).map(([name, url]) =>
+      <a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>)}
+    {selectedMatchId != null && selectedMatchId < 0 && <small>Receivers and possessions are inferred from events.</small>}
+  </footer>;
+
   return (
-    <div className="neo-container space-y-4 py-5">
+    <div className="neo-container explorer space-y-4 py-5">
       <MatchSelector
         competitions={competitionsQuery.data ?? []}
         competitionsLoading={competitionsQuery.isLoading}
-        competitionsError={
-          competitionsQuery.isError ? String(competitionsQuery.error) : null
-        }
         selectedCompetitionId={selectedCompetitionId}
         selectedSeasonId={selectedSeasonId}
         selectedMatchId={selectedMatchId}
@@ -308,52 +304,57 @@ export function ExplorerPage({
         matchesLoading={matchesQuery.isLoading}
         teams={teamsQuery.data?.teams ?? []}
         teamsLoading={teamsQuery.isLoading}
-        sources={teamsQuery.data?.sources}
         selectedTeam={selectedTeam}
         onSelectCompetition={handleCompetitionChange}
         onSelectSeason={handleSeasonChange}
         onSelectMatch={(id) => {
+          setAnimateGraph(true);
+          setIncludeSubs(false);
           setSelectedMatchId(id);
           setSelectedTeam("");
           setSelectedNode(null);
           setSelectedEdge(null);
         }}
         onSelectTeam={(team) => {
+          setAnimateGraph(true);
           setSelectedTeam(team);
           setSelectedNode(null);
           setSelectedEdge(null);
         }}
-        onRetryCompetitions={() => competitionsQuery.refetch()}
       />
 
-      {showExplainer && <ExplainerPanel onClose={onCloseExplainer} />}
-
-      <div role="group" aria-label="Analysis layer" className="flex flex-wrap gap-2">
-        {([["network", "Pass Network"], ["possession_value", "Threat Map (xT)"],
-           ["sequence_clustering", "Build-up Styles"], ["simulation", "Possession Simulator"]] as const).map(([id, label]) =>
-          <button key={id} type="button" aria-pressed={id === layer}
-            className={`btn btn-sm ${id === layer ? "btn-primary" : "btn-outline"}`}
-            onClick={() => setLayer(id)}>{label}</button>
-        )}
+      <div className="analysis-toolbar">
+        <label className="analysis-view">
+          <span className="sr-only">Analysis view</span>
+          <select value={layer} onChange={e => { setLayer(e.target.value as ExplorerLayer); setAnimateGraph(true); }}>
+            <option value="network">Pass network</option><option value="possession_value">Threat map (xT)</option>
+            <option value="sequence_clustering">Build-up styles</option><option value="simulation">Possession simulator</option>
+          </select>
+        </label>
+        {layer === "network" && <TraceButton className="control" aria-pressed={includeSubs}
+          onClick={() => { setIncludeSubs(!includeSubs); setAnimateGraph(true); setSelectedNode(null); setSelectedEdge(null); }}>
+          <UsersRound size={16} /> Include substitutes
+        </TraceButton>}
+        {layer !== "simulation" && <TraceButton className="control" aria-expanded={showFilters}
+          aria-controls="analysis-filters" onClick={() => setShowFilters(!showFilters)}>
+          <ListFilter size={16} /> Filters
+        </TraceButton>}
+        {layer === "network" && <button className="help-control" aria-expanded={showExplainer}
+          onClick={() => setShowExplainer(!showExplainer)}><CircleHelp size={16} /> Help</button>}
       </div>
-
-      {layer !== "simulation" && <FilterBar
+      {layer === "network" && showExplainer && <ExplainerPanel onClose={() => setShowExplainer(false)} />}
+      {layer !== "simulation" && showFilters && <FilterBar
         showNetworkFilters={layer === "network"}
-        includeSubs={includeSubs}
-        onChangeIncludeSubs={(enabled) => {
-          setIncludeSubs(enabled);
-          setSelectedNode(null);
-          setSelectedEdge(null);
-        }}
         maxMinute={maxMinute}
         windowA={windowA}
         windowB={windowB}
-        onChangeWindowA={setWindowA}
-        onChangeWindowB={setWindowB}
+        onChangeWindowA={win => { setAnimateGraph(false); setWindowA(win); }}
+        onChangeWindowB={win => { setAnimateGraph(false); setWindowB(win); }}
         passType={passType}
-        onChangePassType={setPassType}
+        onChangePassType={type => { setAnimateGraph(true); setPassType(type); }}
         minEdge={minEdge}
-        onChangeMinEdge={setMinEdge}
+        onChangeMinEdge={min => { setAnimateGraph(false); setMinEdge(min); }}
+        onToggleCompare={() => setCompare(!compare)}
         compareMode={compareMode}
       />}
 
@@ -389,6 +390,7 @@ export function ExplorerPage({
               networkQueryA,
               false
             )}
+            {credits}
           </div>
           <div className="lg:col-span-4">
             <SummaryPanel
@@ -433,6 +435,7 @@ export function ExplorerPage({
           </div>
         </div>
       )}
+      {(layer !== "network" || compareMode) && credits}
     </div>
   );
 }

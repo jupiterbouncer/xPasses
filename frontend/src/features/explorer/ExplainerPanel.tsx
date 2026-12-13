@@ -29,13 +29,13 @@ export function ExplainerPanel({ onClose }: ExplainerPanelProps) {
         <div>
           <div className="font-heading font-bold">Arrows = passing lanes</div>
           <p className="mt-1 mb-0 leading-relaxed" style={{ color: "var(--text-muted)" }}>
-            Thicker lines show more passes between two players. Hover for completion %, click to animate.
+            Thicker lines show more passes between two players. Select a link to inspect its completion rate.
           </p>
         </div>
         <div>
           <div className="font-heading font-bold">Rings &amp; dashed borders</div>
           <p className="mt-1 mb-0 leading-relaxed" style={{ color: "var(--text-muted)" }}>
-            A pulsing ring marks the top hub. Dashed outlines flag{" "}
+            A ring marks the top hub. Dashed outlines flag{" "}
             <GlossaryTerm term="low-sample" label="low-sample" /> players (&lt;5 passes).
           </p>
         </div>

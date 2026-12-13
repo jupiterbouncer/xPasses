@@ -1,9 +1,11 @@
+import { useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { TraceButton } from "../../components/TraceButton";
 import type { Competition, MatchItem, TeamInfo } from "../../api/types";
 
 interface MatchSelectorProps {
   competitions: Competition[];
   competitionsLoading: boolean;
-  competitionsError: string | null;
   selectedCompetitionId: number | null;
   selectedSeasonId: number | null;
   selectedMatchId: number | null;
@@ -11,19 +13,16 @@ interface MatchSelectorProps {
   matchesLoading: boolean;
   teams: TeamInfo[];
   teamsLoading: boolean;
-  sources?: Record<string, string>;
   selectedTeam: string;
   onSelectCompetition: (id: number) => void;
   onSelectSeason: (id: number) => void;
   onSelectMatch: (id: number) => void;
   onSelectTeam: (team: string) => void;
-  onRetryCompetitions: () => void;
 }
 
 export function MatchSelector({
   competitions,
   competitionsLoading,
-  competitionsError,
   selectedCompetitionId,
   selectedSeasonId,
   selectedMatchId,
@@ -31,24 +30,34 @@ export function MatchSelector({
   matchesLoading,
   teams,
   teamsLoading,
-  sources,
   selectedTeam,
   onSelectCompetition,
   onSelectSeason,
   onSelectMatch,
   onSelectTeam,
-  onRetryCompetitions,
 }: MatchSelectorProps) {
   const activeComp = competitions.find((c) => c.competition_id === selectedCompetitionId);
   const seasons = activeComp?.seasons ?? [];
 
+  const [open, setOpen] = useState(false);
+  const changeButton = useRef<HTMLButtonElement>(null);
+  const match = matches.find(m => m.match_id === selectedMatchId);
   return (
-    <section className="neo-card space-y-3" aria-label="Match and team selector">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
-        <div className="md:col-span-3">
+    <section className="fixture" aria-label="Match and team selector">
+      <div className="fixture-heading">
+        <div className="min-w-0">
+          <p className="fixture-meta">{activeComp?.competition_name} {seasons.find(s => s.season_id === selectedSeasonId)?.season_name}{match && ` · ${match.match_date}`}</p>
+          <h1>{match ? <>{match.home_team} <span className="score">{match.home_score}–{match.away_score}</span> {match.away_team}</> : matchesLoading || competitionsLoading ? "Loading match…" : "Select a match"}</h1>
+        </div>
+        <TraceButton ref={changeButton} className="control" aria-expanded={open} aria-controls="match-options" onClick={() => setOpen(!open)}>
+          Change match <ChevronDown size={15} />
+        </TraceButton>
+      </div>
+      <div id="match-options" hidden={!open} className="match-options reveal">
+        <div className="min-w-0">
           <label
             htmlFor="competition-select"
-            className="mb-1 block text-xs font-bold uppercase tracking-wide"
+            className="field-label"
             style={{ color: "var(--text-muted)" }}
           >
             Competition
@@ -70,10 +79,10 @@ export function MatchSelector({
           </select>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="min-w-0">
           <label
             htmlFor="season-select"
-            className="mb-1 block text-xs font-bold uppercase tracking-wide"
+            className="field-label"
             style={{ color: "var(--text-muted)" }}
           >
             Season
@@ -94,10 +103,10 @@ export function MatchSelector({
           </select>
         </div>
 
-        <div className="md:col-span-4">
+        <div className="min-w-0">
           <label
             htmlFor="match-select"
-            className="mb-1 block text-xs font-bold uppercase tracking-wide"
+            className="field-label"
             style={{ color: "var(--text-muted)" }}
           >
             Match
@@ -107,7 +116,11 @@ export function MatchSelector({
             className="neo-input"
             disabled={matchesLoading || matches.length === 0}
             value={selectedMatchId ?? ""}
-            onChange={(e) => onSelectMatch(Number(e.target.value))}
+            onChange={e => {
+              onSelectMatch(Number(e.target.value));
+              setOpen(false);
+              changeButton.current?.focus();
+            }}
           >
             {matchesLoading && <option value="">Loading...</option>}
             {!matchesLoading && matches.length === 0 && <option value="">No matches</option>}
@@ -119,59 +132,15 @@ export function MatchSelector({
           </select>
         </div>
 
-        <div className="md:col-span-3">
-          <span
-            className="mb-1 block text-xs font-bold uppercase tracking-wide"
-            style={{ color: "var(--text-muted)" }}
-          >
-            Team
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {teamsLoading && (
-              <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
-                Loading teams...
-              </span>
-            )}
-            {!teamsLoading &&
-              teams.map((t) => {
-                const active = t.name === selectedTeam;
-                const activeClass = t.side === "home" ? "btn-home" : "btn-away";
-                return (
-                  <button
-                    key={t.name}
-                    type="button"
-                    onClick={() => onSelectTeam(t.name)}
-                    aria-pressed={active}
-                    className={`btn btn-sm flex-1 ${active ? activeClass : "btn-outline"}`}
-                  >
-                    <span className="truncate">{t.name}</span>
-                  </button>
-                );
-              })}
-          </div>
-        </div>
+
       </div>
-
-      {sources && (
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs" aria-label="Match data sources">
-          <span>Match data from</span>
-          {Object.entries(sources).map(([name, url]) => (
-            <a key={url} href={url} target="_blank" rel="noreferrer" className="underline">{name}</a>
-          ))}
-          {selectedMatchId != null && selectedMatchId < 0 && <span>Receivers and possessions are inferred from events.</span>}
-        </div>
-      )}
-
-      {competitionsError && (
-        <div className="flex items-center justify-between pt-1 text-xs">
-          <span style={{ color: "var(--status-danger-text)" }}>
-            Could not load competitions from backend.
-          </span>
-          <button type="button" onClick={onRetryCompetitions} className="btn btn-outline btn-xs">
-            Retry
-          </button>
-        </div>
-      )}
+      <div className="team-row" role="group" aria-label="Team to analyse">
+        {teamsLoading && <span className="text-sm">Loading teams…</span>}
+        {teams.map(team => (
+          <TraceButton key={team.name} className="control team-control" aria-pressed={team.name === selectedTeam}
+            onClick={() => onSelectTeam(team.name)}>{team.name}</TraceButton>
+        ))}
+      </div>
     </section>
   );
 }

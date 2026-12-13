@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as d3 from "d3";
 import type { NetworkEdge, NetworkNode } from "../../api/types";
 
@@ -20,6 +20,8 @@ interface PitchProps {
   renderOverlay?: (helpers: PitchGeometryHelpers) => ReactNode;
   compact?: boolean;
   pitchLabel?: string;
+  graphScope?: string;
+  animateGraph?: boolean;
 }
 
 const SVG_WIDTH = 760;
@@ -53,6 +55,35 @@ export function edgeKey(edge: Pick<NetworkEdge, "source" | "target">): string {
   return `${edge.source}__${edge.target}`;
 }
 
+// React owns the active marks; the exit layer holds inert copies only during a fade.
+function GraphLayer({ children, animate }: { children: ReactNode; animate: boolean }) {
+  const active = useRef<SVGGElement>(null);
+  const exits = useRef<SVGGElement>(null);
+  const previous = useRef(new Map<string, Element>());
+  useLayoutEffect(() => {
+    if (!active.current || !exits.current) return;
+    const current = new Map(Array.from(active.current.children, el => [el.getAttribute("data-mark")!, el]));
+    const motion = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const ghost of Array.from(exits.current.children)) {
+      if (!motion || current.has(ghost.getAttribute("data-mark")!)) ghost.remove();
+    }
+    if (motion) {
+      for (const [id, el] of previous.current) {
+        if (current.has(id)) continue;
+        const ghost = el.cloneNode(true) as SVGElement;
+        exits.current.appendChild(ghost);
+        const fade = ghost.animate([{ opacity: el.getAttribute("opacity") ?? 1 }, { opacity: 0 }], 180);
+        fade.onfinish = () => ghost.remove();
+      }
+      for (const [id, el] of current) {
+        if (!previous.current.has(id)) el.animate([{ opacity: 0 }, { opacity: el.getAttribute("opacity") ?? 1 }], 180);
+      }
+    }
+    previous.current = current;
+  });
+  return <><g ref={exits} aria-hidden="true" pointerEvents="none" /><g ref={active}>{children}</g></>;
+}
+
 export function Pitch({
   nodes,
   edges,
@@ -65,6 +96,8 @@ export function Pitch({
   renderOverlay,
   compact = false,
   pitchLabel,
+  graphScope = teamName,
+  animateGraph = false,
 }: PitchProps) {
   const [tooltip, setTooltip] = useState<HoverTooltip | null>(null);
 
@@ -113,8 +146,9 @@ export function Pitch({
 
   const teamFillVar = teamSide === "home" ? "var(--team-home)" : "var(--team-away)";
   const teamTextVar = teamSide === "home" ? "var(--team-home-text)" : "var(--team-away-text)";
-  const markerId = `arrow-${teamSide}-${compact ? "cmp" : "main"}`;
-  const markerActiveId = `arrow-active-${teamSide}-${compact ? "cmp" : "main"}`;
+  const pitchId = useId();
+  const markerId = `arrow-${pitchId}`;
+  const markerActiveId = `arrow-active-${pitchId}`;
 
   const stripes = useMemo(() => d3.range(0, 120, 12), []);
   const arcRx = xScale(10) - xScale(0);
@@ -254,7 +288,7 @@ export function Pitch({
         {renderOverlay ? renderOverlay({ xScale, yScale }) : null}
 
         {/* Directed passing edges */}
-        <g>
+        <GraphLayer animate={animateGraph}>
           {edges.map((edge) => {
             const src = nodeMap.get(edge.source);
             const dst = nodeMap.get(edge.target);
@@ -300,7 +334,7 @@ export function Pitch({
 
             return (
               <g
-                key={key}
+                key={`${graphScope}-${key}`} data-mark={`${graphScope}-${key}`}
                 className="cursor-pointer"
                 opacity={dimmed ? 0.12 : isSelected || isConnectedToSelectedPlayer ? 1 : 0.54}
                 onMouseEnter={() => setTooltip({ kind: "edge", x: midX, y: midY, edge })}
@@ -327,16 +361,15 @@ export function Pitch({
                   stroke={isSelected ? "var(--accent-highlight)" : "var(--pitch-line)"}
                   strokeWidth={isSelected ? width + 1.2 : width}
                   strokeLinecap="round"
-                  className={isSelected ? "edge-animated" : undefined}
                   markerEnd={`url(#${isSelected ? markerActiveId : markerId})`}
                 />
               </g>
             );
           })}
-        </g>
+        </GraphLayer>
 
         {/* Player nodes */}
-        <g>
+        <GraphLayer animate={animateGraph}>
           {nodes.map((node) => {
             const cx = xScale(node.avg_x);
             const cy = yScale(node.avg_y);
@@ -347,7 +380,7 @@ export function Pitch({
 
             return (
               <g
-                key={node.player}
+                key={`${graphScope}-${node.player}`} data-mark={`${graphScope}-${node.player}`}
                 className="cursor-pointer"
                 opacity={dimmed ? 0.45 : 1}
                 onMouseEnter={() => setTooltip({ kind: "node", x: cx, y: cy - r - 8, node })}
@@ -366,7 +399,6 @@ export function Pitch({
                     fill="none"
                     stroke="var(--accent-highlight)"
                     strokeWidth={2.5}
-                    className="node-halo"
                   />
                 )}
 
@@ -392,7 +424,8 @@ export function Pitch({
                   fill={teamTextVar}
                   fontFamily="var(--font-heading)"
                   fontWeight={700}
-                  fontSize={compact ? 10 : 11.5}
+                  className="jersey-label"
+                  fontSize={compact ? 11 : 13}
                 >
                   {node.jersey_number ?? "·"}
                 </text>
@@ -408,7 +441,8 @@ export function Pitch({
                     stroke="var(--pitch-turf-light)"
                     strokeWidth={3}
                     paintOrder="stroke"
-                    fontSize={compact ? 9 : 10}
+                    className="player-label"
+                    fontSize={compact ? 11 : 13}
                   >
                     {node.display_name ?? shortName(node.player)}
                   </text>
@@ -416,7 +450,7 @@ export function Pitch({
               </g>
             );
           })}
-        </g>
+        </GraphLayer>
 
         {/* Minimal attack direction label */}
         <g transform={`translate(${SVG_WIDTH / 2}, ${SVG_HEIGHT - 10})`} aria-hidden="true">
