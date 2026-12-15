@@ -1,5 +1,102 @@
 # xPasses
 
+Last verified: 2026-12-15 against commit `78a2f3ca8522`.
+
+xPasses shows how a football team moves the ball. Pick a match to see who passes to whom, how attacks develop and how often a passing move reaches the final third.
+
+> Screenshot placeholder — the opening Spain–Argentina starting-XI map, with its match credits visible.
+
+[Open the live explorer](https://xpasses.vercel.app/)
+
+## What you can do
+
+- Switch teams or include substitutes to see how their passing links differ.
+- Choose a time window and compare two spells of play side by side.
+- Find passes that moved the ball into more threatening areas.
+- Inspect a real passing sequence for each build-up style.
+- Pick a starting zone and compare simulated attacks with possessions held back for evaluation.
+
+## How it works
+
+The browser asks a Python service for passes by the selected team. The service reads a bundled match or retrieves StatsBomb events, converts the passes to one pitch layout and calculates the requested view. Each circle on the pass map sits at a player's average pass origin. Each arrow counts passes to a teammate.
+
+## Quick start
+
+Use Python 3.12, Node 22 and npm. These commands use PowerShell. For macOS or Linux, see [development](docs/development.md).
+
+1. **Clone.** From the parent directory where you want the project:
+
+   ```powershell
+   git clone https://github.com/jupiterbouncer/xPasses.git
+   cd xPasses
+   ```
+
+   You should see the root README and the `backend` and `frontend` directories.
+2. **Install the backend.** From the repository root:
+
+   ```powershell
+   py -3.12 -m venv backend/.venv
+   ./backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+   ```
+
+   You should see pip finish installing the Python dependencies.
+3. **Install the frontend.** From the root:
+
+   ```powershell
+   npm ci --prefix frontend
+   ```
+
+   You should see npm install the packages recorded in the frontend lockfile.
+4. **Run both servers.** From the root:
+
+   ```powershell
+   npm run dev
+   ```
+
+   You should see FastAPI listening on port 8000 and Vite printing its local URL.
+5. **Open the explorer.** Visit [localhost:5173](http://localhost:5173) in your browser. You should see Spain–Argentina and the starting-XI pitch. [Local health](http://127.0.0.1:8000/api/health) should report `ok`.
+
+## Project structure
+
+| Directory | Contents |
+| --- | --- |
+| `frontend/src` | Match selection, controls, pitch and analysis views |
+| `backend/app` | API, data loading, passing calculations and models |
+| `backend/demo_data` | Bundled match and season data |
+| `backend/tests` | Backend checks |
+| `api`, `scripts` | Hosting entrypoint and local launcher |
+| `docs` | Guides, runbooks and decision records |
+
+## Technology
+
+React and TypeScript render the explorer with Vite, Tailwind CSS and D3. FastAPI serves the data. NetworkX builds passing networks, NumPy calculates zone values and scikit-learn groups possessions.
+
+## Deployment
+
+One Vercel project serves the built frontend and a Python function for `/api`. The function includes the match archives and the reference threat map. [Deployment and rollback](docs/deployment.md)
+
+## Limitations
+
+Coverage is a snapshot. The events describe the ball and leave most off-ball runs unobserved. In recent archives, receivers and possession boundaries are inferred. Short windows can have too few passes for a useful comparison.
+
+## Data credit and licensing
+
+**Data: StatsBomb** for StatsBomb fixtures and the reference threat model. Recent archives credit their own providers in the explorer. See [sources and reuse conditions](docs/data.md).
+
+![StatsBomb logo](https://raw.githubusercontent.com/hudl/public-images/master/SB%20-%20Core%20Wordmark%20-%20Colour%20positive.svg)
+
+TODO(decide): licence
+
+## Documentation and credits
+
+Start with the [documentation index](docs/README.md), [glossary](docs/glossary.md) or [maintainer handover](docs/handover.md). See [contributing](CONTRIBUTING.md) and [change history](CHANGELOG.md).
+
+Maintained in [jupiterbouncer/xPasses](https://github.com/jupiterbouncer/xPasses). Match-data credits include StatsBomb, Noah Bair, RShiri, Footy Analysis, WhoScored, FotMob, openfootball and ESPN for the fixtures each supplies or verifies.
+
+<details>
+<summary>Earlier project notes, coverage snapshots and setup reference (preserved)</summary>
+
+
 Explore a team's passing network, threat map and possession patterns. The opening match is Spain–Argentina, the 2026 World Cup final. Use the competition and season selectors to explore other matches. Each match links to its data sources below the picker.
 
 ---
@@ -148,3 +245,5 @@ cd backend
 1. **Build-up Styles** groups possessions by their movement, length, tempo and progression using standardized features and K-means. The pitch shows the observed chain closest to each group’s center. Compare mode fits each window independently.
 2. **Threat Map** uses a common StatsBomb reference surface fitted on 30 matches from the 2022 FIFA World Cup, ordered by match date and ID. The model counts goals, shots, completed passes and carries. Zones without shots contribute zero immediate goal probability. Completed passes earn the difference between destination and starting values, and incomplete passes score zero. The bundled weights and match IDs are in `backend/app/models/possession_value/xt_reference.json`.
 3. **Possession Simulator** estimates final-third entry using 1,000 seeded chains with a 30-pass cap. Counts from held-out possessions provide a separate observed comparison.
+
+</details>

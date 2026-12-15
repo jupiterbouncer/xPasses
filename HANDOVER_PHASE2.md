@@ -177,3 +177,7 @@ Replace `501` for `possession_value`:
 3. **Frontend verification:**
    - Run `npm --prefix frontend run build` (`tsc -b && vite build`) with zero TypeScript errors.
    - Smoke-test both servers with `npm run dev` on cached match `3857286` (Qatar vs Ecuador) in both light and dark modes.
+
+## Current maintainer guide
+
+For shipped behavior, setup and outstanding checks, see the [maintainer handover](docs/handover.md) and [documentation index](docs/README.md).

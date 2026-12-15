@@ -48,3 +48,7 @@ Use the shared pitch overlay to select a zone and draw one example. Label the pa
 - On the bundled Qatar–Ecuador match, select a supported cell, inspect the example and switch teams. Repeat on one downloaded match and measure response time on the Vercel preview.
 
 Once the baseline is evaluated, add one scenario that changes the probability of choosing a flank while preserving stop outcomes and renormalizing the available moves. Compare it with the baseline under the same seed. Pressing and position changes need additional assumptions and separate validation.
+
+## Current maintainer guide
+
+For shipped behavior, setup and outstanding checks, see the [maintainer handover](docs/handover.md) and [documentation index](docs/README.md).
